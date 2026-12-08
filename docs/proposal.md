@@ -3,7 +3,7 @@
 **Course:** Software Engineering Semester Project (Fall 2026) — Topic 12
 **Primary method:** Kanban (with XP engineering practices: TDD, CI, peer review)
 **Project window:** November 30 – December 30, 2026
-**Document status:** Draft v0.3 — owner: Zeynep, reviewer: Seda
+**Document status:** Draft v0.4 — owner: Zeynep, reviewer: Seda
 
 ---
 
@@ -72,7 +72,7 @@ A single portal in which:
 - a release cannot be approved while any required check is not passed;
 - only eligible approvers can approve a release: members of the release's project who hold the approver role and are not its author;
 - releases follow one defined lifecycle, so deployment requires approval and rollback requires a prior deployment;
-- every approval, deployment and rollback is recorded with who did it and when.
+- every approval, deployment and rollback is recorded with who did it and when, and every rollback also records why.
 
 The intended outcome is fewer unverified releases, clear accountability per project, and faster incident investigation.
 
@@ -188,7 +188,7 @@ Findings become requirement candidates first. A candidate becomes an approved re
 The remaining baseline rules are:
 
 - **REQ-03:** Only defined state transitions are allowed.
-- **REQ-05:** Only a DEPLOYED release candidate can be rolled back, and the rollback is recorded in the audit history.
+- **REQ-05:** Only a DEPLOYED release candidate can be rolled back, the rollback requires a non-blank reason, and it is recorded in the audit history.
 
 All requirements will be specified in the SRS with ID, statement, classification, source, rationale, priority, dependencies, status, version and verification method.
 
@@ -244,7 +244,9 @@ Each case becomes one automated test. Cases 2–5 must leave the release candida
 
 **Topic 12 change challenge (CHG-01):** A release candidate that contains a data migration shall require approvals from two distinct eligible approvers before it can be deployed. Each approver must hold the APPROVER role in the release candidate's project and must not be its author; the same person approving twice counts once.
 
-This change modifies an already implemented approval rule. It will therefore be handled through revised acceptance criteria, updated tests and regression results. Further changes will be accepted only when they come from client feedback or the instructor.
+This change modifies an already implemented approval rule. It will therefore be handled through revised acceptance criteria, updated tests and regression results.
+
+Any further change will be accepted only when it comes from client feedback or the instructor, and it will be recorded in the change log with its requester and reason. We do not plan changes in advance.
 
 ---
 
