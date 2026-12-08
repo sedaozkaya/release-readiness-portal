@@ -1,0 +1,12 @@
+# Example runtime configuration (do NOT commit real secrets)
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/portaldb
+    username: portal_user
+    password: change_me_locally
+  jpa:
+    hibernate:
+      ddl-auto: update
