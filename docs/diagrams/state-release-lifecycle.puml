@@ -1,0 +1,32 @@
+@startuml
+title State Diagram: Release Candidate Lifecycle (REQ-03, REQ-04, REQ-05, REQ-06)
+
+[*] --> DRAFT : Create Release Candidate
+
+DRAFT --> READY_FOR_APPROVAL : submit()\n[all mandatory checklist items == PASSED]
+DRAFT --> REJECTED : cancel()
+
+READY_FOR_APPROVAL --> APPROVED : approve()\n[approver != author AND\n(!hasDataMigration OR distinctApprovers == 2)]
+READY_FOR_APPROVAL --> REJECTED : reject(reason)\n[reason is non-blank]
+READY_FOR_APPROVAL --> DRAFT : requestChanges()
+
+APPROVED --> DEPLOYED : deploy()\n[status == APPROVED]
+APPROVED --> REJECTED : revokeApproval(reason)
+
+DEPLOYED --> ROLLED_BACK : rollback(rollbackReason)\n[rollbackReason != null && !rollbackReason.isBlank()]
+
+REJECTED --> [*]
+ROLLED_BACK --> [*]
+
+note right of APPROVED
+  REQ-04 Guard:
+  Deployment is strictly blocked
+  in any state other than APPROVED.
+end note
+
+note right of ROLLED_BACK
+  REQ-05 Guard:
+  Rollback is permitted ONLY from
+  DEPLOYED state with a mandatory reason.
+end note
+@enduml

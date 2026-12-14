@@ -1,0 +1,92 @@
+@startuml
+title Sequence Diagram 1: Normal Release Approval & Deployment Flow (REQ-01, REQ-02, REQ-04, REQ-06)
+autonumber
+
+actor "Developer\n(Author)" as Dev
+actor "Approver 1" as App1
+actor "Approver 2\n(Migration Reviewer)" as App2
+actor "Operations Lead" as Ops
+participant "ApprovalController" as Ctrl
+participant "ReleaseService" as Svc
+database "PostgreSQL / H2" as DB
+
+== Step 1: Submit Release for Approval ==
+Dev -> Ctrl : POST /api/releases/{id}/submit
+activate Ctrl
+Ctrl -> Svc : submitForApproval(releaseId)
+activate Svc
+Svc -> DB : findById(releaseId)
+activate DB
+DB --> Svc : Release (status=DRAFT, checklist=ALL_PASSED)
+deactivate DB
+Svc -> Svc : verifyChecklistPassed()
+Svc -> DB : updateStatus(READY_FOR_APPROVAL)
+activate DB
+DB --> Svc : updated Release
+deactivate DB
+Svc --> Ctrl : ReleaseDTO (READY_FOR_APPROVAL)
+deactivate Svc
+Ctrl --> Dev : 200 OK (READY_FOR_APPROVAL)
+deactivate Ctrl
+
+== Step 2: First Approval (Migration Release) ==
+App1 -> Ctrl : POST /api/releases/{id}/approve (approver1Id)
+activate Ctrl
+Ctrl -> Svc : approveRelease(releaseId, approver1Id)
+activate Svc
+Svc -> DB : fetchReleaseAndChecklist(releaseId)
+activate DB
+DB --> Svc : Release (authorId, checklist=ALL_PASSED, hasDataMigration=true)
+deactivate DB
+Svc -> Svc : verifyChecklistPassed() & verifyDistinctApprover(approver1Id)
+Svc -> DB : recordFirstApproval(approver1Id)
+activate DB
+DB --> Svc : approval recorded (count=1)
+deactivate DB
+Svc --> Ctrl : ApprovalStatusDTO (PENDING_SECOND_APPROVAL)
+deactivate Svc
+Ctrl --> App1 : 202 Accepted (Awaiting 2nd Migration Approval)
+deactivate Ctrl
+
+== Step 3: Second Independent Approval (REQ-06) ==
+App2 -> Ctrl : POST /api/releases/{id}/approve (approver2Id)
+activate Ctrl
+Ctrl -> Svc : approveRelease(releaseId, approver2Id)
+activate Svc
+Svc -> DB : fetchReleaseAndApprovals(releaseId)
+activate DB
+DB --> Svc : Release (authorId, approver1Id, hasDataMigration=true)
+deactivate DB
+Svc -> Svc : verifyDistinctSecondApprover(approver2Id)
+Svc -> DB : recordSecondApproval(approver2Id)
+activate DB
+DB --> Svc : approval recorded (count=2)
+deactivate DB
+Svc -> DB : updateStatus(APPROVED)
+activate DB
+DB --> Svc : updated Release (APPROVED)
+deactivate DB
+Svc --> Ctrl : ReleaseDTO (APPROVED)
+deactivate Svc
+Ctrl --> App2 : 200 OK (APPROVED)
+deactivate Ctrl
+
+== Step 4: Production Deployment (REQ-04) ==
+Ops -> Ctrl : POST /api/releases/{id}/deploy
+activate Ctrl
+Ctrl -> Svc : deployRelease(releaseId)
+activate Svc
+Svc -> DB : checkStatus(releaseId) == APPROVED
+activate DB
+DB --> Svc : Release (APPROVED)
+deactivate DB
+Svc -> DB : updateStatus(DEPLOYED)
+activate DB
+DB --> Svc : updated Release (DEPLOYED)
+deactivate DB
+Svc --> Ctrl : ReleaseDTO (DEPLOYED)
+deactivate Svc
+Ctrl --> Ops : 200 OK (DEPLOYED)
+deactivate Ctrl
+
+@enduml
