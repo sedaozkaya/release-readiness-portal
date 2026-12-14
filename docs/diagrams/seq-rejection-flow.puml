@@ -1,5 +1,4 @@
-@startuml
-title Sequence Diagram 2: Self-Approval & Incomplete Checklist Rejection Flow (REQ-01, REQ-02, REQ-04)
+@startuml Sequence Diagram 2: Self-Approval & Incomplete Checklist Rejection Flow (REQ-01, REQ-02, REQ-04)
 autonumber
 
 actor "Developer\n(Author)" as Dev

@@ -1,5 +1,4 @@
-@startuml
-title Sequence Diagram 1: Normal Release Approval & Deployment Flow (REQ-01, REQ-02, REQ-04, REQ-06)
+@startuml Sequence Diagram 1: Normal Release Approval & Deployment Flow (REQ-01, REQ-02, REQ-04, REQ-06)
 autonumber
 
 actor "Developer\n(Author)" as Dev
