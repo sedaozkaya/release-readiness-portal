@@ -1,0 +1,35 @@
+@startuml State Diagram: Release Candidate Lifecycle (REQ-03, REQ-04, REQ-05, REQ-06)
+
+[*] --> DRAFT : Create Release Candidate
+
+DRAFT --> READY : submit()\n[all mandatory checklist items == PASSED]
+DRAFT --> REJECTED : cancel()
+
+READY --> APPROVED : approve()\n[approver != author && !dataMigration]
+READY --> PENDING_SECOND_APPROVAL : approve()\n[approver1 != author && dataMigration]
+READY --> REJECTED : reject(reason)\n[reason is non-blank]
+READY --> DRAFT : requestChanges()
+
+PENDING_SECOND_APPROVAL --> APPROVED : approve()\n[approver2 != author && approver2 != approver1]
+PENDING_SECOND_APPROVAL --> REJECTED : reject(reason)\n[reason is non-blank]
+
+APPROVED --> DEPLOYED : deploy()\n[status == APPROVED]
+APPROVED --> REJECTED : revokeApproval(reason)
+
+DEPLOYED --> ROLLED_BACK : rollback(rollbackReason)\n[rollbackReason != null && !rollbackReason.isBlank()]
+
+REJECTED --> [*]
+ROLLED_BACK --> [*]
+
+note right of PENDING_SECOND_APPROVAL
+  CHG-01 / REQ-06:
+  Releases with data migrations require
+  two distinct approvals before APPROVED.
+end note
+
+note right of ROLLED_BACK
+  CHG-02 / REQ-05:
+  Rollback is allowed ONLY from DEPLOYED
+  with a mandatory non-blank reason.
+end note
+@enduml
