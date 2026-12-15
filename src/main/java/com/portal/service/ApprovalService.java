@@ -19,6 +19,15 @@ public class ApprovalService {
             String approverId,
             List<ProjectMembership> memberships,
             String comment) {
+        validateApproverEligibility(release, approverId, memberships);
+        release.setStatus(ReleaseStatus.APPROVED);
+        return new ApprovalRecord(release.getId(), approverId, comment, Instant.now());
+    }
+
+    private void validateApproverEligibility(
+            ReleaseCandidate release,
+            String approverId,
+            List<ProjectMembership> memberships) {
         if (approverId == null || approverId.isBlank()) {
             throw new UnauthorizedApprovalException("Approver identity is required.");
         }
@@ -27,19 +36,23 @@ public class ApprovalService {
                     "Author '" + approverId + "' cannot self-approve their own release candidate."
             );
         }
-
-        boolean isEligibleProjectApprover = memberships != null && memberships.stream()
-                .anyMatch(m -> release.getProjectId().equals(m.getProjectId())
-                        && approverId.equals(m.getUserId())
-                        && m.getRole() == ProjectRole.APPROVER);
-
-        if (!isEligibleProjectApprover) {
+        if (!hasApproverRoleForProject(release.getProjectId(), approverId, memberships)) {
             throw new UnauthorizedApprovalException(
                     "User '" + approverId + "' does not hold APPROVER role for project '" + release.getProjectId() + "'."
             );
         }
+    }
 
-        release.setStatus(ReleaseStatus.APPROVED);
-        return new ApprovalRecord(release.getId(), approverId, comment, Instant.now());
+    private boolean hasApproverRoleForProject(
+            String projectId,
+            String userId,
+            List<ProjectMembership> memberships) {
+        if (memberships == null) {
+            return false;
+        }
+        return memberships.stream()
+                .anyMatch(m -> projectId.equals(m.getProjectId())
+                        && userId.equals(m.getUserId())
+                        && m.getRole() == ProjectRole.APPROVER);
     }
 }
