@@ -1,55 +1,56 @@
-@startuml Sequence Diagram 2: Self-Approval & Incomplete Checklist Rejection Flow (REQ-01, REQ-02, REQ-04)
+@startuml seq-rejection-flow
 autonumber
 
 actor "Developer\n(Author)" as Dev
 actor "Approver 1" as App1
 actor "Operations Lead" as Ops
 participant "ApprovalController" as Ctrl
-participant "ReleaseService" as Svc
+participant "ApprovalService" as AppSvc
+participant "DeploymentService" as DepSvc
 database "PostgreSQL / H2" as DB
 
 == Case A: Author Attempts Self-Approval (REQ-02) ==
 Dev -> Ctrl : POST /api/releases/{id}/approve (authorId)
 activate Ctrl
-Ctrl -> Svc : approveRelease(releaseId, authorId)
-activate Svc
-Svc -> DB : findById(releaseId)
+Ctrl -> AppSvc : approveRelease(releaseId, authorId)
+activate AppSvc
+AppSvc -> DB : findById(releaseId)
 activate DB
-DB --> Svc : Release (authorId == approverId)
+DB --> AppSvc : Release (authorId == approverId)
 deactivate DB
-Svc -> Svc : validateApproverSeparation()
-Svc --> Ctrl : throw SelfApprovalNotAllowedException
-deactivate Svc
+AppSvc -> AppSvc : validateApproverSeparation()
+AppSvc --> Ctrl : throw UnauthorizedApprovalException
+deactivate AppSvc
 Ctrl --> Dev : 403 Forbidden ("Author cannot approve own release")
 deactivate Ctrl
 
 == Case B: Incomplete Checklist Items (REQ-01) ==
 App1 -> Ctrl : POST /api/releases/{id}/approve (approver1Id)
 activate Ctrl
-Ctrl -> Svc : approveRelease(releaseId, approver1Id)
-activate Svc
-Svc -> DB : fetchReleaseAndChecklist(releaseId)
+Ctrl -> AppSvc : approveRelease(releaseId, approver1Id)
+activate AppSvc
+AppSvc -> DB : fetchReleaseAndChecklist(releaseId)
 activate DB
-DB --> Svc : Release (checklistItem[2].status == FAILED)
+DB --> AppSvc : Release (checklistItem[2].status == FAILED)
 deactivate DB
-Svc -> Svc : validateChecklist()
-Svc --> Ctrl : throw IncompleteChecklistException
-deactivate Svc
+AppSvc -> AppSvc : validateChecklist()
+AppSvc --> Ctrl : throw BusinessRuleException
+deactivate AppSvc
 Ctrl --> App1 : 422 Unprocessable Entity ("All mandatory checklist items must be PASSED")
 deactivate Ctrl
 
 == Case C: Unapproved Deployment Attempt (REQ-04) ==
 Ops -> Ctrl : POST /api/releases/{id}/deploy
 activate Ctrl
-Ctrl -> Svc : deployRelease(releaseId)
-activate Svc
-Svc -> DB : findById(releaseId)
+Ctrl -> DepSvc : deployRelease(releaseId)
+activate DepSvc
+DepSvc -> DB : findById(releaseId)
 activate DB
-DB --> Svc : Release (status == READY_FOR_APPROVAL)
+DB --> DepSvc : Release (status == READY)
 deactivate DB
-Svc -> Svc : validateApprovedState()
-Svc --> Ctrl : throw InvalidReleaseStateException
-deactivate Svc
+DepSvc -> DepSvc : validateApprovedState()
+DepSvc --> Ctrl : throw BusinessRuleException
+deactivate DepSvc
 Ctrl --> Ops : 409 Conflict ("Release must be in APPROVED state before deployment")
 deactivate Ctrl
 

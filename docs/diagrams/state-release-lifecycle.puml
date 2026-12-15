@@ -5,8 +5,8 @@
 DRAFT --> READY : submit()\n[all mandatory checklist items == PASSED]
 DRAFT --> REJECTED : cancel()
 
-READY --> APPROVED : approve()\n[approver != author && !hasDataMigration]
-READY --> PENDING_SECOND_APPROVAL : approve()\n[approver1 != author && hasDataMigration]
+READY --> APPROVED : approve()\n[approver != author && !dataMigration]
+READY --> PENDING_SECOND_APPROVAL : approve()\n[approver1 != author && dataMigration]
 READY --> REJECTED : reject(reason)\n[reason is non-blank]
 READY --> DRAFT : requestChanges()
 

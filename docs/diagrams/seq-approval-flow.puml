@@ -1,4 +1,4 @@
-@startuml Sequence Diagram 1: Normal Release Approval & Deployment Flow (REQ-01, REQ-02, REQ-04, REQ-06)
+@startuml seq-approval-flow
 autonumber
 
 actor "Developer\n(Author)" as Dev
@@ -6,85 +6,87 @@ actor "Approver 1" as App1
 actor "Approver 2\n(Migration Reviewer)" as App2
 actor "Operations Lead" as Ops
 participant "ApprovalController" as Ctrl
-participant "ReleaseService" as Svc
+participant "ChecklistService" as ChkSvc
+participant "ApprovalService" as AppSvc
+participant "DeploymentService" as DepSvc
 database "PostgreSQL / H2" as DB
 
 == Step 1: Submit Release for Approval ==
 Dev -> Ctrl : POST /api/releases/{id}/submit
 activate Ctrl
-Ctrl -> Svc : submitForApproval(releaseId)
-activate Svc
-Svc -> DB : findById(releaseId)
+Ctrl -> ChkSvc : submitForApproval(releaseId)
+activate ChkSvc
+ChkSvc -> DB : findById(releaseId)
 activate DB
-DB --> Svc : Release (status=DRAFT, checklist=ALL_PASSED)
+DB --> ChkSvc : Release (status=DRAFT, checklist=ALL_PASSED)
 deactivate DB
-Svc -> Svc : verifyChecklistPassed()
-Svc -> DB : updateStatus(READY_FOR_APPROVAL)
+ChkSvc -> ChkSvc : verifyChecklistPassed()
+ChkSvc -> DB : updateStatus(READY)
 activate DB
-DB --> Svc : updated Release
+DB --> ChkSvc : updated Release
 deactivate DB
-Svc --> Ctrl : ReleaseDTO (READY_FOR_APPROVAL)
-deactivate Svc
-Ctrl --> Dev : 200 OK (READY_FOR_APPROVAL)
+ChkSvc --> Ctrl : ReleaseDTO (READY)
+deactivate ChkSvc
+Ctrl --> Dev : 200 OK (READY)
 deactivate Ctrl
 
 == Step 2: First Approval (Migration Release) ==
 App1 -> Ctrl : POST /api/releases/{id}/approve (approver1Id)
 activate Ctrl
-Ctrl -> Svc : approveRelease(releaseId, approver1Id)
-activate Svc
-Svc -> DB : fetchReleaseAndChecklist(releaseId)
+Ctrl -> AppSvc : approveRelease(releaseId, approver1Id)
+activate AppSvc
+AppSvc -> DB : fetchReleaseAndChecklist(releaseId)
 activate DB
-DB --> Svc : Release (authorId, checklist=ALL_PASSED, hasDataMigration=true)
+DB --> AppSvc : Release (authorId, checklist=ALL_PASSED, dataMigration=true)
 deactivate DB
-Svc -> Svc : verifyChecklistPassed() & verifyDistinctApprover(approver1Id)
-Svc -> DB : recordFirstApproval(approver1Id)
+AppSvc -> AppSvc : verifyChecklistPassed() & verifyDistinctApprover(approver1Id)
+AppSvc -> DB : recordFirstApproval(approver1Id)
 activate DB
-DB --> Svc : approval recorded (count=1)
+DB --> AppSvc : approval recorded (count=1)
 deactivate DB
-Svc --> Ctrl : ApprovalStatusDTO (PENDING_SECOND_APPROVAL)
-deactivate Svc
+AppSvc --> Ctrl : ApprovalStatusDTO (PENDING_SECOND_APPROVAL)
+deactivate AppSvc
 Ctrl --> App1 : 202 Accepted (Awaiting 2nd Migration Approval)
 deactivate Ctrl
 
 == Step 3: Second Independent Approval (REQ-06) ==
 App2 -> Ctrl : POST /api/releases/{id}/approve (approver2Id)
 activate Ctrl
-Ctrl -> Svc : approveRelease(releaseId, approver2Id)
-activate Svc
-Svc -> DB : fetchReleaseAndApprovals(releaseId)
+Ctrl -> AppSvc : approveRelease(releaseId, approver2Id)
+activate AppSvc
+AppSvc -> DB : fetchReleaseAndApprovals(releaseId)
 activate DB
-DB --> Svc : Release (authorId, approver1Id, hasDataMigration=true)
+DB --> AppSvc : Release (authorId, approver1Id, dataMigration=true)
 deactivate DB
-Svc -> Svc : verifyDistinctSecondApprover(approver2Id)
-Svc -> DB : recordSecondApproval(approver2Id)
+AppSvc -> AppSvc : verifyDistinctSecondApprover(approver2Id)
+AppSvc -> DB : recordSecondApproval(approver2Id)
 activate DB
-DB --> Svc : approval recorded (count=2)
+DB --> AppSvc : approval recorded (count=2)
 deactivate DB
-Svc -> DB : updateStatus(APPROVED)
+AppSvc -> DB : updateStatus(APPROVED)
 activate DB
-DB --> Svc : updated Release (APPROVED)
+DB --> AppSvc : updated Release (APPROVED)
 deactivate DB
-Svc --> Ctrl : ReleaseDTO (APPROVED)
-deactivate Svc
+AppSvc --> Ctrl : ReleaseDTO (APPROVED)
+deactivate AppSvc
 Ctrl --> App2 : 200 OK (APPROVED)
 deactivate Ctrl
 
 == Step 4: Production Deployment (REQ-04) ==
 Ops -> Ctrl : POST /api/releases/{id}/deploy
 activate Ctrl
-Ctrl -> Svc : deployRelease(releaseId)
-activate Svc
-Svc -> DB : checkStatus(releaseId) == APPROVED
+Ctrl -> DepSvc : deployRelease(releaseId)
+activate DepSvc
+DepSvc -> DB : checkStatus(releaseId) == APPROVED
 activate DB
-DB --> Svc : Release (APPROVED)
+DB --> DepSvc : Release (APPROVED)
 deactivate DB
-Svc -> DB : updateStatus(DEPLOYED)
+DepSvc -> DB : updateStatus(DEPLOYED)
 activate DB
-DB --> Svc : updated Release (DEPLOYED)
+DB --> DepSvc : updated Release (DEPLOYED)
 deactivate DB
-Svc --> Ctrl : ReleaseDTO (DEPLOYED)
-deactivate Svc
+DepSvc --> Ctrl : ReleaseDTO (DEPLOYED)
+deactivate DepSvc
 Ctrl --> Ops : 200 OK (DEPLOYED)
 deactivate Ctrl
 
