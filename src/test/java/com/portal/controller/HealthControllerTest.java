@@ -17,9 +17,8 @@ class HealthControllerTest {
 
     @Test
     void shouldReturnUpStatusOnHealthEndpoint() throws Exception {
-        // Controlled CI Failure Exercise (OPS-CI-01): temporarily expect DOWN to verify package-gate halts
         mockMvc.perform(get("/api/health"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("DOWN"));
+                .andExpect(jsonPath("$.status").value("UP"));
     }
 }
