@@ -1,5 +1,6 @@
 package com.portal.controller;
 
+import com.portal.exception.BusinessRuleException;
 import com.portal.exception.ReleaseNotFoundException;
 import com.portal.exception.UnauthorizedApprovalException;
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,15 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+    @ExceptionHandler(BusinessRuleException.class)
+    public ResponseEntity<Map<String, Object>> handleBusinessRuleViolation(BusinessRuleException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(Map.of(
+                "status", HttpStatus.UNPROCESSABLE_ENTITY.value(),
+                "error", "Unprocessable Entity",
+                "message", ex.getMessage()
+        ));
+    }
 
     @ExceptionHandler(UnauthorizedApprovalException.class)
     public ResponseEntity<Map<String, Object>> handleUnauthorizedApproval(UnauthorizedApprovalException ex) {

@@ -1,11 +1,14 @@
 package com.portal.integration;
 
 import com.portal.domain.ApprovalRecord;
+import com.portal.domain.ChecklistItem;
+import com.portal.domain.ChecklistStatus;
 import com.portal.domain.ProjectMembership;
 import com.portal.domain.ProjectRole;
 import com.portal.domain.ReleaseCandidate;
 import com.portal.domain.ReleaseStatus;
 import com.portal.repository.ApprovalRecordRepository;
+import com.portal.repository.ChecklistItemRepository;
 import com.portal.repository.ProjectMembershipRepository;
 import com.portal.repository.ReleaseCandidateRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -41,11 +45,15 @@ class ApprovalIntegrationTest {
     @Autowired
     private ApprovalRecordRepository approvalRecordRepository;
 
+    @Autowired
+    private ChecklistItemRepository checklistItemRepository;
+
     private UUID releaseId;
 
     @BeforeEach
     void setUp() {
         approvalRecordRepository.deleteAll();
+        checklistItemRepository.deleteAll();
         membershipRepository.deleteAll();
         releaseRepository.deleteAll();
 
@@ -62,6 +70,11 @@ class ApprovalIntegrationTest {
                 new ProjectMembership("payments-app", "dev-01", ProjectRole.APPROVER),
                 new ProjectMembership("payments-app", "lead-01", ProjectRole.APPROVER)
         ));
+        checklistItemRepository.saveAll(List.of(
+                new ChecklistItem(releaseId, "unit tests", ChecklistStatus.PASSED, true),
+                new ChecklistItem(releaseId, "code review", ChecklistStatus.PASSED, true),
+                new ChecklistItem(releaseId, "security scan", ChecklistStatus.PASSED, true)
+        ));
     }
 
     @Test
@@ -73,6 +86,28 @@ class ApprovalIntegrationTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
                 .andExpect(jsonPath("$.error").value("Forbidden"));
+
+        ReleaseCandidate persisted = releaseRepository.findById(releaseId).orElseThrow();
+        assertEquals(ReleaseStatus.READY, persisted.getStatus());
+        assertTrue(approvalRecordRepository.findByReleaseId(releaseId).isEmpty());
+    }
+
+    @Test
+    void shouldReturn422WhenRequiredChecklistItemFailed() throws Exception {
+        checklistItemRepository.deleteAll();
+        checklistItemRepository.saveAll(List.of(
+                new ChecklistItem(releaseId, "unit tests", ChecklistStatus.PASSED, true),
+                new ChecklistItem(releaseId, "security scan", ChecklistStatus.FAILED, true)
+        ));
+
+        mockMvc.perform(post("/api/releases/{id}/approve", releaseId)
+                        .header("X-User-Id", "lead-01")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"comment\":\"Approving despite failed scan\"}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.status").value(422))
+                .andExpect(jsonPath("$.error").value("Unprocessable Entity"))
+                .andExpect(jsonPath("$.message", containsString("security scan")));
 
         ReleaseCandidate persisted = releaseRepository.findById(releaseId).orElseThrow();
         assertEquals(ReleaseStatus.READY, persisted.getStatus());
