@@ -2,8 +2,7 @@
 autonumber
 
 actor "Developer\n(Author)" as Dev
-actor "Approver 1" as App1
-actor "Approver 2\n(Migration Reviewer)" as App2
+actor "Approver" as App
 actor "Operations Lead" as Ops
 participant "ApprovalController" as Ctrl
 participant "ChecklistService" as ChkSvc
@@ -18,9 +17,8 @@ Ctrl -> ChkSvc : submitForApproval(releaseId)
 activate ChkSvc
 ChkSvc -> DB : findById(releaseId)
 activate DB
-DB --> ChkSvc : Release (status=DRAFT, checklist=ALL_PASSED)
+DB --> ChkSvc : Release (status=DRAFT)
 deactivate DB
-ChkSvc -> ChkSvc : verifyChecklistPassed()
 ChkSvc -> DB : updateStatus(READY)
 activate DB
 DB --> ChkSvc : updated Release
@@ -30,49 +28,26 @@ deactivate ChkSvc
 Ctrl --> Dev : 200 OK (READY)
 deactivate Ctrl
 
-== Step 2: First Approval (Migration Release) ==
-App1 -> Ctrl : POST /api/releases/{id}/approve (approver1Id)
+== Step 2: Release Approval (REQ-01, REQ-02) ==
+App -> Ctrl : POST /api/releases/{id}/approve (approverId)
 activate Ctrl
-Ctrl -> AppSvc : approveRelease(releaseId, approver1Id)
+Ctrl -> AppSvc : approveRelease(releaseId, approverId)
 activate AppSvc
 AppSvc -> DB : fetchReleaseAndChecklist(releaseId)
 activate DB
-DB --> AppSvc : Release (authorId, checklist=ALL_PASSED, dataMigration=true)
+DB --> AppSvc : Release (authorId, status=READY, checklist=ALL_PASSED)
 deactivate DB
-AppSvc -> AppSvc : verifyChecklistPassed() & verifyDistinctApprover(approver1Id)
-AppSvc -> DB : recordFirstApproval(approver1Id)
-activate DB
-DB --> AppSvc : approval recorded (count=1)
-deactivate DB
-AppSvc --> Ctrl : ApprovalStatusDTO (PENDING_SECOND_APPROVAL)
-deactivate AppSvc
-Ctrl --> App1 : 202 Accepted (Awaiting 2nd Migration Approval)
-deactivate Ctrl
-
-== Step 3: Second Independent Approval (REQ-06) ==
-App2 -> Ctrl : POST /api/releases/{id}/approve (approver2Id)
-activate Ctrl
-Ctrl -> AppSvc : approveRelease(releaseId, approver2Id)
-activate AppSvc
-AppSvc -> DB : fetchReleaseAndApprovals(releaseId)
-activate DB
-DB --> AppSvc : Release (authorId, approver1Id, dataMigration=true)
-deactivate DB
-AppSvc -> AppSvc : verifyDistinctSecondApprover(approver2Id)
-AppSvc -> DB : recordSecondApproval(approver2Id)
-activate DB
-DB --> AppSvc : approval recorded (count=2)
-deactivate DB
+AppSvc -> AppSvc : verifyChecklistPassed() & verifyDistinctApprover(approverId)
 AppSvc -> DB : updateStatus(APPROVED)
 activate DB
 DB --> AppSvc : updated Release (APPROVED)
 deactivate DB
 AppSvc --> Ctrl : ReleaseDTO (APPROVED)
 deactivate AppSvc
-Ctrl --> App2 : 200 OK (APPROVED)
+Ctrl --> App : 200 OK (APPROVED)
 deactivate Ctrl
 
-== Step 4: Production Deployment (REQ-04) ==
+== Step 3: Production Deployment (REQ-04) ==
 Ops -> Ctrl : POST /api/releases/{id}/deploy
 activate Ctrl
 Ctrl -> DepSvc : deployRelease(releaseId)
