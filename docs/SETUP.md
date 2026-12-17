@@ -91,17 +91,30 @@ docker compose logs db           # database log
 `docker-compose.yml` names the app image `release-readiness-portal:${APP_VERSION:-dev}`. Build each release with an explicit version:
 
 ```bash
+# Linux / macOS (Bash)
 APP_VERSION=v1.0.0 docker compose build app
+```
+
+```powershell
+# Windows (PowerShell)
+$env:APP_VERSION="v1.0.0"; docker compose build app
 ```
 
 ### 8.2 Roll back the application image
 
 ```bash
+# Linux / macOS (Bash)
 APP_VERSION=v0.9.0 docker compose up -d --no-build app
 curl http://localhost:8080/api/health
 ```
 
-`--no-build` makes Compose start the already existing image `release-readiness-portal:v0.9.0` instead of building a new one. If that image does not exist locally, the command fails; rebuild it from its Git tag first (`git checkout v0.9.0`, then `APP_VERSION=v0.9.0 docker compose build app`).
+```powershell
+# Windows (PowerShell)
+$env:APP_VERSION="v0.9.0"; docker compose up -d --no-build app
+Invoke-RestMethod http://localhost:8080/api/health
+```
+
+`--no-build` makes Compose start the already existing image `release-readiness-portal:v0.9.0` instead of building a new one. If that image does not exist locally, the command fails; rebuild it from its Git tag first (`git checkout v0.9.0`, then build with `APP_VERSION=v0.9.0`).
 
 ### 8.3 Database and schema compatibility (important)
 
@@ -129,9 +142,16 @@ Our strategy:
 
    Data created after the backup is lost; this is the cost of the restore.
 
+### 8.4 Verified Rollback Rehearsal (2026-12-17)
+
+Rehearsed locally on Docker Desktop `28.3.2` / Docker Compose `v2.39.1`:
+1. Started `release-readiness-portal:v0.9.0` with PostgreSQL `16.15` (`portal-db` healthy); `GET /api/health` returned `{"status":"UP","service":"release-readiness-portal"}` and `pg_dump` confirmed `approval_records`, `project_memberships`, and `release_candidates` tables.
+2. Upgraded `portal-app` to `release-readiness-portal:v1.0.0-rc2`; `GET /api/health` returned `UP`.
+3. Rolled back with `APP_VERSION=v0.9.0` and `docker compose up -d --no-build app`; `docker inspect` confirmed image `release-readiness-portal:v0.9.0` and `GET /api/health` returned `{"status":"UP","service":"release-readiness-portal"}`.
+4. Executed `docker compose down -v` and verified clean teardown.
+
 ## 9. Known Limitations
 
 - No seed/`data.sql` file exists in the repository yet. Until it is added, a fresh database starts empty.
 - `ddl-auto: update` is acceptable for this course project but is not a production migration strategy (a tool such as Flyway would replace it).
-- The rollback commands in Section 8 have **not yet been rehearsed end-to-end**; the rehearsal result will be recorded in the final report (Section VII.D).
 - Independent setup attempt: pending (Zeynep, `docs/independent-setup-log.md`). Issues she finds will be fixed in this guide.
