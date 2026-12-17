@@ -1,0 +1,23 @@
+@startuml state-release-lifecycle
+hide empty description
+
+[*] --> DRAFT : Create Release Candidate
+
+DRAFT --> READY : submit()
+
+READY --> APPROVED : approve()\n[all mandatory checklist items == PASSED && approver != author]
+READY --> REJECTED : reject(reason)\n[reason is non-blank]
+
+APPROVED --> DEPLOYED : deploy()\n[status == APPROVED]
+
+DEPLOYED --> ROLLED_BACK : rollback(rollbackReason)\n[rollbackReason != null && !rollbackReason.isBlank()]
+
+REJECTED --> [*]
+ROLLED_BACK --> [*]
+
+note right of ROLLED_BACK
+  REQ-05:
+  Rollback is allowed ONLY from DEPLOYED
+  with a mandatory non-blank reason.
+end note
+@enduml

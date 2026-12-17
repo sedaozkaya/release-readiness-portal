@@ -1,0 +1,57 @@
+@startuml seq-rejection-flow
+autonumber
+
+actor "Developer\n(Author)" as Dev
+actor "Approver 1" as App1
+actor "Operations Lead" as Ops
+participant "ApprovalController" as Ctrl
+participant "ApprovalService" as AppSvc
+participant "DeploymentService" as DepSvc
+database "PostgreSQL / H2" as DB
+
+== Case A: Author Attempts Self-Approval (REQ-02) ==
+Dev -> Ctrl : POST /api/releases/{id}/approve (authorId)
+activate Ctrl
+Ctrl -> AppSvc : approveRelease(releaseId, authorId)
+activate AppSvc
+AppSvc -> DB : findById(releaseId)
+activate DB
+DB --> AppSvc : Release (authorId == approverId)
+deactivate DB
+AppSvc -> AppSvc : validateApproverSeparation()
+AppSvc --> Ctrl : throw UnauthorizedApprovalException
+deactivate AppSvc
+Ctrl --> Dev : 403 Forbidden ("Author cannot approve own release")
+deactivate Ctrl
+
+== Case B: Incomplete Checklist Items (REQ-01) ==
+App1 -> Ctrl : POST /api/releases/{id}/approve (approver1Id)
+activate Ctrl
+Ctrl -> AppSvc : approveRelease(releaseId, approver1Id)
+activate AppSvc
+AppSvc -> DB : fetchReleaseAndChecklist(releaseId)
+activate DB
+DB --> AppSvc : Release (checklistItem[2].status == FAILED)
+deactivate DB
+AppSvc -> AppSvc : validateChecklist()
+AppSvc --> Ctrl : throw BusinessRuleException
+deactivate AppSvc
+Ctrl --> App1 : 422 Unprocessable Entity ("All mandatory checklist items must be PASSED")
+deactivate Ctrl
+
+== Case C: Unapproved Deployment Attempt (REQ-04) ==
+Ops -> Ctrl : POST /api/releases/{id}/deploy
+activate Ctrl
+Ctrl -> DepSvc : deployRelease(releaseId)
+activate DepSvc
+DepSvc -> DB : findById(releaseId)
+activate DB
+DB --> DepSvc : Release (status == READY)
+deactivate DB
+DepSvc -> DepSvc : validateApprovedState()
+DepSvc --> Ctrl : throw BusinessRuleException
+deactivate DepSvc
+Ctrl --> Ops : 409 Conflict ("Release must be in APPROVED state before deployment")
+deactivate Ctrl
+
+@enduml

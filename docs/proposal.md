@@ -3,7 +3,7 @@
 **Course:** Software Engineering Semester Project (Fall 2026) — Topic 12
 **Primary method:** Kanban (with XP engineering practices: TDD, CI, peer review)
 **Project window:** November 30 – December 30, 2026
-**Document status:** Draft v0.4 — owner: Zeynep, reviewer: Seda
+**Document status:** Draft v0.5 — owner: Zeynep, reviewer: Seda
 
 ---
 
@@ -121,7 +121,7 @@ Together these capabilities form one end-to-end workflow: register → verify �
 **Release lifecycle (stateful entity):**
 
 ```
-DRAFT → READY_FOR_APPROVAL → APPROVED → DEPLOYED → ROLLED_BACK
+DRAFT → READY → APPROVED → DEPLOYED → ROLLED_BACK
                     ↘ REJECTED
 ```
 
@@ -202,7 +202,7 @@ All requirements will be specified in the SRS with ID, statement, classification
   - `dev-01` (DEVELOPER)
   - `lead-01` (APPROVER)
   - `ops-01` (OPERATIONS)
-- Release candidate `v2.3.0` of this project, authored by `dev-01`, is in READY_FOR_APPROVAL.
+- Release candidate `v2.3.0` of this project, authored by `dev-01`, is in READY.
 - Its checklist shows unit tests PASSED, code review PASSED and security scan FAILED.
 
 **Normal flow:**
@@ -211,7 +211,7 @@ All requirements will be specified in the SRS with ID, statement, classification
 2. The system confirms that `lead-01` is an eligible approver for this project.
 3. The system checks the required checklist items.
 
-**Exception:** Because the security scan is FAILED, the system rejects the approval and returns the name of the failing item. The candidate stays in READY_FOR_APPROVAL, and no approval record is created.
+**Exception:** Because the security scan is FAILED, the system rejects the approval and returns the name of the failing item. The candidate stays in READY, and no approval record is created.
 
 **Continuation:**
 
@@ -226,12 +226,12 @@ All requirements will be specified in the SRS with ID, statement, classification
 
 ## 11. Example of a Testable Rule (REQ-02)
 
-**Common precondition:** Release candidate `v2.3.0` belongs to project "Payments App", is authored by `dev-01`, has all required checklist items PASSED and is in READY_FOR_APPROVAL. User `lead-02` is an APPROVER in project "Mobile App" but is not a member of "Payments App".
+**Common precondition:** Release candidate `v2.3.0` belongs to project "Payments App", is authored by `dev-01`, has all required checklist items PASSED and is in READY. User `lead-02` is an APPROVER in project "Mobile App" but is not a member of "Payments App".
 
 | Case | When | Then |
 |---|---|---|
 | 1. Eligible approver | `lead-01` (APPROVER in Payments App) approves | Approval accepted; status becomes APPROVED; one approval record created |
-| 2. Self-approval | `dev-01` (author) approves | Rejected with an authorization error; status stays READY_FOR_APPROVAL; no approval record |
+| 2. Self-approval | `dev-01` (author) approves | Rejected with an authorization error; status stays READY; no approval record |
 | 3. Wrong role | `ops-01` (OPERATIONS in Payments App) approves | Rejected with an authorization error; nothing changes |
 | 4. Other project | `lead-02` (APPROVER only in Mobile App) approves | Rejected with an authorization error; nothing changes |
 | 5. No identity | Request without a user identity | Rejected; nothing changes |

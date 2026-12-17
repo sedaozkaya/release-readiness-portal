@@ -1,0 +1,68 @@
+@startuml seq-approval-flow
+autonumber
+
+actor "Developer\n(Author)" as Dev
+actor "Approver" as App
+actor "Operations Lead" as Ops
+participant "ApprovalController" as Ctrl
+participant "ChecklistService" as ChkSvc
+participant "ApprovalService" as AppSvc
+participant "DeploymentService" as DepSvc
+database "PostgreSQL / H2" as DB
+
+== Step 1: Submit Release for Approval ==
+Dev -> Ctrl : POST /api/releases/{id}/submit
+activate Ctrl
+Ctrl -> ChkSvc : submitForApproval(releaseId)
+activate ChkSvc
+ChkSvc -> DB : findById(releaseId)
+activate DB
+DB --> ChkSvc : Release (status=DRAFT)
+deactivate DB
+ChkSvc -> DB : updateStatus(READY)
+activate DB
+DB --> ChkSvc : updated Release
+deactivate DB
+ChkSvc --> Ctrl : ReleaseDTO (READY)
+deactivate ChkSvc
+Ctrl --> Dev : 200 OK (READY)
+deactivate Ctrl
+
+== Step 2: Release Approval (REQ-01, REQ-02) ==
+App -> Ctrl : POST /api/releases/{id}/approve (approverId)
+activate Ctrl
+Ctrl -> AppSvc : approveRelease(releaseId, approverId)
+activate AppSvc
+AppSvc -> DB : fetchReleaseAndChecklist(releaseId)
+activate DB
+DB --> AppSvc : Release (authorId, status=READY, checklist=ALL_PASSED)
+deactivate DB
+AppSvc -> AppSvc : verifyChecklistPassed() & verifyDistinctApprover(approverId)
+AppSvc -> DB : updateStatus(APPROVED)
+activate DB
+DB --> AppSvc : updated Release (APPROVED)
+deactivate DB
+AppSvc --> Ctrl : ReleaseDTO (APPROVED)
+deactivate AppSvc
+Ctrl --> App : 200 OK (APPROVED)
+deactivate Ctrl
+
+== Step 3: Production Deployment (REQ-04) ==
+Ops -> Ctrl : POST /api/releases/{id}/deploy
+activate Ctrl
+Ctrl -> DepSvc : deployRelease(releaseId)
+activate DepSvc
+DepSvc -> DB : checkStatus(releaseId) == APPROVED
+activate DB
+DB --> DepSvc : Release (APPROVED)
+deactivate DB
+DepSvc -> DB : updateStatus(DEPLOYED)
+activate DB
+DB --> DepSvc : updated Release (DEPLOYED)
+deactivate DB
+DepSvc --> Ctrl : ReleaseDTO (DEPLOYED)
+deactivate DepSvc
+Ctrl --> Ops : 200 OK (DEPLOYED)
+deactivate Ctrl
+
+@enduml
