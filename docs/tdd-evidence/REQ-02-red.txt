@@ -1,0 +1,17 @@
+# TDD-2 RED Evidence — REQ-02 (SR-03: Approver Eligibility & No Self-Approval)
+# Branch: feat/REQ-02-approver-eligibility
+# Date: 2026-12-14
+# Command: mvn -B test
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.136 s -- in com.portal.controller.HealthControllerTest
+[INFO] Running com.portal.service.ApprovalServiceTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.038 s <<< FAILURE! -- in com.portal.service.ApprovalServiceTest
+[ERROR] com.portal.service.ApprovalServiceTest.shouldBlockSelfApproval -- Time elapsed: 0.033 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected com.portal.exception.UnauthorizedApprovalException to be thrown, but nothing was thrown.
+	at com.portal.service.ApprovalServiceTest.shouldBlockSelfApproval(ApprovalServiceTest.java:41)
+
+[INFO] Results:
+[ERROR] Failures:
+[ERROR]   ApprovalServiceTest.shouldBlockSelfApproval:41 Expected com.portal.exception.UnauthorizedApprovalException to be thrown, but nothing was thrown.
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

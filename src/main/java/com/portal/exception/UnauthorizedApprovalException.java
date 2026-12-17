@@ -1,0 +1,12 @@
+package com.portal.exception;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.FORBIDDEN)
+public class UnauthorizedApprovalException extends RuntimeException {
+
+    public UnauthorizedApprovalException(String message) {
+        super(message);
+    }
+}

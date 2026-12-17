@@ -1,0 +1,107 @@
+package com.portal.integration;
+
+import com.portal.domain.ApprovalRecord;
+import com.portal.domain.ProjectMembership;
+import com.portal.domain.ProjectRole;
+import com.portal.domain.ReleaseCandidate;
+import com.portal.domain.ReleaseStatus;
+import com.portal.repository.ApprovalRecordRepository;
+import com.portal.repository.ProjectMembershipRepository;
+import com.portal.repository.ReleaseCandidateRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class ApprovalIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ReleaseCandidateRepository releaseRepository;
+
+    @Autowired
+    private ProjectMembershipRepository membershipRepository;
+
+    @Autowired
+    private ApprovalRecordRepository approvalRecordRepository;
+
+    private UUID releaseId;
+
+    @BeforeEach
+    void setUp() {
+        approvalRecordRepository.deleteAll();
+        membershipRepository.deleteAll();
+        releaseRepository.deleteAll();
+
+        releaseId = UUID.randomUUID();
+        releaseRepository.save(new ReleaseCandidate(
+                releaseId,
+                "payments-app",
+                "v2.3.0",
+                "dev-01",
+                false,
+                ReleaseStatus.READY
+        ));
+        membershipRepository.saveAll(List.of(
+                new ProjectMembership("payments-app", "dev-01", ProjectRole.APPROVER),
+                new ProjectMembership("payments-app", "lead-01", ProjectRole.APPROVER)
+        ));
+    }
+
+    @Test
+    void shouldBlockAuthorSelfApprovalWith403() throws Exception {
+        mockMvc.perform(post("/api/releases/{id}/approve", releaseId)
+                        .header("X-User-Id", "dev-01")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"comment\":\"Self-approval attempt\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.error").value("Forbidden"));
+
+        ReleaseCandidate persisted = releaseRepository.findById(releaseId).orElseThrow();
+        assertEquals(ReleaseStatus.READY, persisted.getStatus());
+        assertTrue(approvalRecordRepository.findByReleaseId(releaseId).isEmpty());
+    }
+
+    @Test
+    void shouldPersistApprovalInH2ForEligibleApprover() throws Exception {
+        mockMvc.perform(post("/api/releases/{id}/approve", releaseId)
+                        .header("X-User-Id", "lead-01")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"comment\":\"All release gates verified\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.releaseId").value(releaseId.toString()))
+                .andExpect(jsonPath("$.status").value("APPROVED"))
+                .andExpect(jsonPath("$.approverId").value("lead-01"));
+
+        ReleaseCandidate persisted = releaseRepository.findById(releaseId).orElseThrow();
+        assertEquals(ReleaseStatus.APPROVED, persisted.getStatus());
+        List<ApprovalRecord> records = approvalRecordRepository.findByReleaseId(releaseId);
+        assertEquals(1, records.size());
+        assertEquals("lead-01", records.get(0).getApproverId());
+    }
+
+    @Test
+    void shouldReturn404WhenReleaseCandidateNotFound() throws Exception {
+        mockMvc.perform(post("/api/releases/{id}/approve", UUID.randomUUID())
+                        .header("X-User-Id", "lead-01"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+}
