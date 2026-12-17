@@ -515,7 +515,7 @@ Error answers contain `status`, `error` and `message`. Messages never contain pa
 
 ### 12.3 Stored Data
 
-A relational database (H2 for development and tests) stores:
+A relational database stores the data: H2 (in memory) for development and tests, PostgreSQL 16 when the system runs with Docker Compose (see `docs/SETUP.md`). It stores:
 - projects and members;
 - release candidates;
 - checklist items;
