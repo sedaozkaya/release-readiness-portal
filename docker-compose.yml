@@ -16,6 +16,7 @@ services:
 
   app:
     build: .
+    image: release-readiness-portal:${APP_VERSION:-dev}
     container_name: portal-app
     depends_on:
       db:
