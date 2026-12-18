@@ -75,10 +75,6 @@ public class ReleaseCandidate {
         return status;
     }
 
-    public void setStatus(ReleaseStatus status) {
-        this.status = status;
-    }
-
     public void transitionTo(ReleaseStatus target) {
         if (!status.canTransitionTo(target)) {
             throw new InvalidStateTransitionException(status, target);
