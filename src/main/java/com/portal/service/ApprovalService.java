@@ -56,7 +56,7 @@ public class ApprovalService {
             List<ProjectMembership> memberships,
             String comment) {
         validateApproverEligibility(release, approverId, memberships);
-        release.setStatus(ReleaseStatus.APPROVED);
+        release.transitionTo(ReleaseStatus.APPROVED);
         return new ApprovalRecord(release.getId(), approverId, comment, Instant.now());
     }
 

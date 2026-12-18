@@ -1,5 +1,6 @@
 package com.portal.controller;
 
+import com.portal.exception.InvalidStateTransitionException;
 import com.portal.exception.ReleaseNotFoundException;
 import com.portal.exception.UnauthorizedApprovalException;
 import org.springframework.http.HttpStatus;
@@ -26,6 +27,15 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
                 "status", HttpStatus.NOT_FOUND.value(),
                 "error", "Not Found",
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(InvalidStateTransitionException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidStateTransition(InvalidStateTransitionException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "status", HttpStatus.CONFLICT.value(),
+                "error", "Conflict",
                 "message", ex.getMessage()
         ));
     }
