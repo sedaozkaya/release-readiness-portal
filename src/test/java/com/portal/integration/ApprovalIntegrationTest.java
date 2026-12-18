@@ -104,4 +104,21 @@ class ApprovalIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }
+
+    @Test
+    void shouldReturn409WhenReleaseIsNotReady() throws Exception {
+        UUID deployedId = UUID.randomUUID();
+        releaseRepository.save(new ReleaseCandidate(
+                deployedId, "payments-app", "v2.2.0", "dev-01", false, ReleaseStatus.DEPLOYED
+        ));
+
+        mockMvc.perform(post("/api/releases/{id}/approve", deployedId)
+                        .header("X-User-Id", "lead-01"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("Conflict"));
+
+        assertEquals(ReleaseStatus.DEPLOYED, releaseRepository.findById(deployedId).orElseThrow().getStatus());
+        assertTrue(approvalRecordRepository.findByReleaseId(deployedId).isEmpty());
+    }
 }
