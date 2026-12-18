@@ -77,4 +77,8 @@ public class ReleaseCandidate {
     public void setStatus(ReleaseStatus status) {
         this.status = status;
     }
+
+    public void transitionTo(ReleaseStatus target) {
+        this.status = target;
+    }
 }
