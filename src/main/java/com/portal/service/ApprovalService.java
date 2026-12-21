@@ -6,6 +6,7 @@ import com.portal.domain.ProjectMembership;
 import com.portal.domain.ProjectRole;
 import com.portal.domain.ReleaseCandidate;
 import com.portal.domain.ReleaseStatus;
+import com.portal.exception.InvalidStateTransitionException;
 import com.portal.exception.ReleaseNotFoundException;
 import com.portal.exception.UnauthorizedApprovalException;
 import com.portal.repository.ApprovalRecordRepository;
@@ -54,10 +55,13 @@ public class ApprovalService {
         List<ProjectMembership> memberships = membershipRepository.findByProjectId(release.getProjectId());
 
         validateApproverEligibility(release, approverId, memberships);
+        if (!release.getStatus().canTransitionTo(ReleaseStatus.APPROVED)) {
+            throw new InvalidStateTransitionException(release.getStatus(), ReleaseStatus.APPROVED);
+        }
         List<ChecklistItem> checklistItems = checklistItemRepository.findByReleaseId(releaseId);
         checklistService.validateAllPassed(checklistItems);
 
-        release.setStatus(ReleaseStatus.APPROVED);
+        release.transitionTo(ReleaseStatus.APPROVED);
         ApprovalRecord record = new ApprovalRecord(release.getId(), approverId, comment, Instant.now());
         releaseRepository.save(release);
         return approvalRecordRepository.save(record);
@@ -69,7 +73,7 @@ public class ApprovalService {
             List<ProjectMembership> memberships,
             String comment) {
         validateApproverEligibility(release, approverId, memberships);
-        release.setStatus(ReleaseStatus.APPROVED);
+        release.transitionTo(ReleaseStatus.APPROVED);
         return new ApprovalRecord(release.getId(), approverId, comment, Instant.now());
     }
 

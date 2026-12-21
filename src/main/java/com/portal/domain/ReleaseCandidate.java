@@ -1,5 +1,6 @@
 package com.portal.domain;
 
+import com.portal.exception.InvalidStateTransitionException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -74,7 +75,10 @@ public class ReleaseCandidate {
         return status;
     }
 
-    public void setStatus(ReleaseStatus status) {
-        this.status = status;
+    public void transitionTo(ReleaseStatus target) {
+        if (!status.canTransitionTo(target)) {
+            throw new InvalidStateTransitionException(status, target);
+        }
+        this.status = target;
     }
 }

@@ -5,6 +5,7 @@ import com.portal.domain.ProjectMembership;
 import com.portal.domain.ProjectRole;
 import com.portal.domain.ReleaseCandidate;
 import com.portal.domain.ReleaseStatus;
+import com.portal.exception.InvalidStateTransitionException;
 import com.portal.exception.UnauthorizedApprovalException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -111,5 +112,20 @@ class ApprovalServiceTest {
         );
 
         assertEquals(ReleaseStatus.READY, paymentsRelease.getStatus());
+    }
+
+    @Test
+    void shouldRejectApprovalWhenReleaseIsNotReady() {
+        ReleaseCandidate deployedRelease = new ReleaseCandidate(
+                UUID.randomUUID(), "payments-app", "v2.2.0", "dev-01", false, ReleaseStatus.DEPLOYED
+        );
+
+        assertThrows(
+                InvalidStateTransitionException.class,
+                () -> approvalService.approve(deployedRelease, "lead-01", memberships, "Approving a deployed release")
+        );
+
+        assertEquals(ReleaseStatus.DEPLOYED, deployedRelease.getStatus(),
+                "Release status must remain DEPLOYED when approval is not allowed in this state");
     }
 }
