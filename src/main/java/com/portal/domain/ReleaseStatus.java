@@ -7,5 +7,15 @@ public enum ReleaseStatus {
     APPROVED,
     DEPLOYED,
     ROLLED_BACK,
-    REJECTED
+    REJECTED;
+
+    public boolean canTransitionTo(ReleaseStatus target) {
+        return switch (this) {
+            case DRAFT -> target == READY;
+            case READY -> target == APPROVED || target == REJECTED;
+            case APPROVED -> target == DEPLOYED;
+            case DEPLOYED -> target == ROLLED_BACK;
+            default -> false;
+        };
+    }
 }
