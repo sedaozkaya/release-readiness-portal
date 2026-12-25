@@ -4,6 +4,7 @@ import com.portal.exception.BusinessRuleException;
 import com.portal.exception.InvalidStateTransitionException;
 import com.portal.exception.ReleaseNotFoundException;
 import com.portal.exception.UnauthorizedApprovalException;
+import com.portal.exception.UnauthorizedDeploymentException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -23,8 +24,8 @@ public class ApiExceptionHandler {
         ));
     }
 
-    @ExceptionHandler(UnauthorizedApprovalException.class)
-    public ResponseEntity<Map<String, Object>> handleUnauthorizedApproval(UnauthorizedApprovalException ex) {
+    @ExceptionHandler({UnauthorizedApprovalException.class, UnauthorizedDeploymentException.class})
+    public ResponseEntity<Map<String, Object>> handleForbidden(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                 "status", HttpStatus.FORBIDDEN.value(),
                 "error", "Forbidden",
