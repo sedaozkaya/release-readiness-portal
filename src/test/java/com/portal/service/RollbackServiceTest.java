@@ -4,6 +4,7 @@ import com.portal.domain.ReleaseCandidate;
 import com.portal.domain.ReleaseStatus;
 import com.portal.exception.InvalidStateTransitionException;
 import com.portal.exception.ReleaseNotFoundException;
+import com.portal.repository.ProjectMembershipRepository;
 import com.portal.repository.ReleaseCandidateRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,11 +27,14 @@ class RollbackServiceTest {
     @Mock
     private ReleaseCandidateRepository releaseRepository;
 
+    @Mock
+    private ProjectMembershipRepository membershipRepository;
+
     private DeploymentService deploymentService;
 
     @BeforeEach
     void setUp() {
-        deploymentService = new DeploymentService(releaseRepository);
+        deploymentService = new DeploymentService(releaseRepository, membershipRepository);
     }
 
     @Test
