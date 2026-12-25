@@ -32,6 +32,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.portal.repository.RollbackRecordRepository;
+
+
 /** REQ-04 / SR-05: only an OPERATIONS member of the project may deploy, and only an APPROVED release. */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -43,11 +46,15 @@ class DeploymentServiceTest {
     @Mock
     private ProjectMembershipRepository membershipRepository;
 
+    @Mock
+    private RollbackRecordRepository rollbackRecordRepository;
+
     private DeploymentService deploymentService;
 
     @BeforeEach
     void setUp() {
-        deploymentService = new DeploymentService(releaseRepository, membershipRepository);
+        deploymentService = new DeploymentService(
+            releaseRepository, membershipRepository, rollbackRecordRepository);
         when(membershipRepository.findByProjectId("payments-app")).thenReturn(List.of(
                 new ProjectMembership("payments-app", "dev-01", ProjectRole.DEVELOPER),
                 new ProjectMembership("payments-app", "lead-01", ProjectRole.APPROVER),
