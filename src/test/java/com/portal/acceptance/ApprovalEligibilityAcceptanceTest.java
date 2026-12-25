@@ -1,10 +1,13 @@
 package com.portal.acceptance;
 
+import com.portal.domain.ChecklistItem;
+import com.portal.domain.ChecklistStatus;
 import com.portal.domain.ProjectMembership;
 import com.portal.domain.ProjectRole;
 import com.portal.domain.ReleaseCandidate;
 import com.portal.domain.ReleaseStatus;
 import com.portal.repository.ApprovalRecordRepository;
+import com.portal.repository.ChecklistItemRepository;
 import com.portal.repository.ProjectMembershipRepository;
 import com.portal.repository.ReleaseCandidateRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,9 +42,13 @@ class ApprovalEligibilityAcceptanceTest {
     @Autowired
     private ApprovalRecordRepository approvalRecordRepository;
 
+    @Autowired
+    private ChecklistItemRepository checklistItemRepository;
+
     @BeforeEach
     void setUp() {
         approvalRecordRepository.deleteAll();
+        checklistItemRepository.deleteAll();
         membershipRepository.deleteAll();
         releaseRepository.deleteAll();
     }
@@ -58,6 +65,11 @@ class ApprovalEligibilityAcceptanceTest {
                 new ProjectMembership("payments-app", "lead-01", ProjectRole.APPROVER),
                 new ProjectMembership("payments-app", "ops-01", ProjectRole.OPERATIONS),
                 new ProjectMembership("mobile-app", "lead-02", ProjectRole.APPROVER)
+        ));
+        checklistItemRepository.saveAll(List.of(
+                new ChecklistItem(releaseId, "unit tests", ChecklistStatus.PASSED, true),
+                new ChecklistItem(releaseId, "code review", ChecklistStatus.PASSED, true),
+                new ChecklistItem(releaseId, "security scan", ChecklistStatus.PASSED, true)
         ));
 
         // When / Then 1: Author (dev-01), wrong role (ops-01), other project approver (lead-02),

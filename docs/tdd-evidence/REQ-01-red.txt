@@ -1,0 +1,17 @@
+# TDD-1 RED Evidence — REQ-01 (SR-02: Checklist Gate)
+# Branch: feat/REQ-01-checklist-rule
+# Date: 2026-12-14
+# Command: mvn -B test
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.611 s -- in com.portal.controller.HealthControllerTest
+[INFO] Running com.portal.service.ChecklistServiceTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.042 s <<< FAILURE! -- in com.portal.service.ChecklistServiceTest
+[ERROR] com.portal.service.ChecklistServiceTest.shouldRejectFailedChecklist -- Time elapsed: 0.033 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected com.portal.exception.BusinessRuleException to be thrown, but nothing was thrown.
+	at com.portal.service.ChecklistServiceTest.shouldRejectFailedChecklist(ChecklistServiceTest.java:31)
+
+[INFO] Results:
+[ERROR] Failures:
+[ERROR]   ChecklistServiceTest.shouldRejectFailedChecklist:31 Expected com.portal.exception.BusinessRuleException to be thrown, but nothing was thrown.
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

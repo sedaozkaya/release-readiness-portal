@@ -1,13 +1,16 @@
 package com.portal.service;
 
 import com.portal.domain.ApprovalRecord;
+import com.portal.domain.ChecklistItem;
 import com.portal.domain.ProjectMembership;
 import com.portal.domain.ProjectRole;
 import com.portal.domain.ReleaseCandidate;
 import com.portal.domain.ReleaseStatus;
+import com.portal.exception.InvalidStateTransitionException;
 import com.portal.exception.ReleaseNotFoundException;
 import com.portal.exception.UnauthorizedApprovalException;
 import com.portal.repository.ApprovalRecordRepository;
+import com.portal.repository.ChecklistItemRepository;
 import com.portal.repository.ProjectMembershipRepository;
 import com.portal.repository.ReleaseCandidateRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,19 +27,25 @@ public class ApprovalService {
     private final ReleaseCandidateRepository releaseRepository;
     private final ProjectMembershipRepository membershipRepository;
     private final ApprovalRecordRepository approvalRecordRepository;
+    private final ChecklistItemRepository checklistItemRepository;
+    private final ChecklistService checklistService;
 
     @Autowired
     public ApprovalService(
             ReleaseCandidateRepository releaseRepository,
             ProjectMembershipRepository membershipRepository,
-            ApprovalRecordRepository approvalRecordRepository) {
+            ApprovalRecordRepository approvalRecordRepository,
+            ChecklistItemRepository checklistItemRepository,
+            ChecklistService checklistService) {
         this.releaseRepository = releaseRepository;
         this.membershipRepository = membershipRepository;
         this.approvalRecordRepository = approvalRecordRepository;
+        this.checklistItemRepository = checklistItemRepository;
+        this.checklistService = checklistService;
     }
 
     ApprovalService() {
-        this(null, null, null);
+        this(null, null, null, null, null);
     }
 
     @Transactional
@@ -45,7 +54,15 @@ public class ApprovalService {
                 .orElseThrow(() -> new ReleaseNotFoundException("Release candidate not found: " + releaseId));
         List<ProjectMembership> memberships = membershipRepository.findByProjectId(release.getProjectId());
 
-        ApprovalRecord record = approve(release, approverId, memberships, comment);
+        validateApproverEligibility(release, approverId, memberships);
+        if (!release.getStatus().canTransitionTo(ReleaseStatus.APPROVED)) {
+            throw new InvalidStateTransitionException(release.getStatus(), ReleaseStatus.APPROVED);
+        }
+        List<ChecklistItem> checklistItems = checklistItemRepository.findByReleaseId(releaseId);
+        checklistService.validateAllPassed(checklistItems);
+
+        release.transitionTo(ReleaseStatus.APPROVED);
+        ApprovalRecord record = new ApprovalRecord(release.getId(), approverId, comment, Instant.now());
         releaseRepository.save(release);
         return approvalRecordRepository.save(record);
     }
