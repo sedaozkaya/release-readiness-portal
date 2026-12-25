@@ -52,10 +52,15 @@ public class DeploymentService {
         if (reason == null || reason.isBlank()) {
             throw new IllegalArgumentException("Rollback reason must not be blank");
         }
+        String trimmedReason = reason.trim();
+        if (trimmedReason.length() > 500) {
+            throw new IllegalArgumentException("Rollback reason must not exceed 500 characters");
+        }
+
 
         release.transitionTo(ReleaseStatus.ROLLED_BACK);
         ReleaseCandidate saved = releaseRepository.save(release);
-        rollbackRecordRepository.save(new RollbackRecord(release.getId(), actorId, reason.trim(), Instant.now()));
+        rollbackRecordRepository.save(new RollbackRecord(release.getId(), actorId, trimmedReason, Instant.now()));
         return saved;
     }
 

@@ -165,4 +165,22 @@ class RollbackServiceTest {
         assertThatThrownBy(() -> deploymentService.rollbackRelease(releaseId, "ops-01", "Reason"))
                 .isInstanceOf(ReleaseNotFoundException.class);
     }
+
+    @Test
+    void rollbackWithReasonLongerThan500CharactersIsRejected() {
+        UUID releaseId = UUID.randomUUID();
+        ReleaseCandidate release = new ReleaseCandidate(
+                releaseId, "payments-app", "v2.3.0", "dev-01", false, ReleaseStatus.DEPLOYED);
+        when(releaseRepository.findById(releaseId)).thenReturn(Optional.of(release));
+        stubOperationsMember("payments-app", "ops-01");
+
+        String longReason = "a".repeat(501);
+
+        assertThatThrownBy(() -> deploymentService.rollbackRelease(releaseId, "ops-01", longReason))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("500");
+
+        verify(rollbackRecordRepository, never()).save(any());
+    }
+
 }

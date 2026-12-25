@@ -21,7 +21,7 @@ public class RollbackRecord {
     @Column(name = "actor_id", nullable = false)
     private String actorId;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 500)
     private String reason;
 
     @Column(name = "rolled_back_at", nullable = false)
