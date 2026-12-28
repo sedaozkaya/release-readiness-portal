@@ -19,8 +19,11 @@ class ReleaseCandidateTransitionTest {
     @ParameterizedTest(name = "{0} -> {1} is allowed")
     @CsvSource({
             "DRAFT, READY",
+            "READY, PENDING_SECOND_APPROVAL",
             "READY, APPROVED",
             "READY, REJECTED",
+            "PENDING_SECOND_APPROVAL, APPROVED",
+            "PENDING_SECOND_APPROVAL, REJECTED",
             "APPROVED, DEPLOYED",
             "DEPLOYED, ROLLED_BACK"
     })
@@ -38,7 +41,6 @@ class ReleaseCandidateTransitionTest {
             "DRAFT, DEPLOYED",
             "READY, READY",
             "READY, DEPLOYED",
-            "READY, PENDING_SECOND_APPROVAL",
             "APPROVED, ROLLED_BACK",
             "DEPLOYED, APPROVED",
             "REJECTED, READY",

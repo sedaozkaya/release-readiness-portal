@@ -1,9 +1,11 @@
 package com.portal.controller;
 
 import com.portal.domain.ApprovalRecord;
-import com.portal.domain.ReleaseStatus;
+import com.portal.domain.ReleaseCandidate;
 import com.portal.dto.ApprovalRequest;
 import com.portal.dto.ApprovalResponse;
+import com.portal.exception.ReleaseNotFoundException;
+import com.portal.repository.ReleaseCandidateRepository;
 import com.portal.service.ApprovalService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,9 +22,13 @@ import java.util.UUID;
 public class ApprovalController {
 
     private final ApprovalService approvalService;
+    private final ReleaseCandidateRepository releaseRepository;
 
-    public ApprovalController(ApprovalService approvalService) {
+    public ApprovalController(
+            ApprovalService approvalService,
+            ReleaseCandidateRepository releaseRepository) {
         this.approvalService = approvalService;
+        this.releaseRepository = releaseRepository;
     }
 
     @PostMapping("/{id}/approve")
@@ -32,9 +38,11 @@ public class ApprovalController {
             @RequestBody(required = false) ApprovalRequest request) {
         String comment = request != null ? request.comment() : null;
         ApprovalRecord record = approvalService.approveById(id, approverId, comment);
+        ReleaseCandidate updatedRelease = releaseRepository.findById(id)
+                .orElseThrow(() -> new ReleaseNotFoundException("Release candidate not found: " + id));
         ApprovalResponse response = new ApprovalResponse(
                 record.getReleaseId(),
-                ReleaseStatus.APPROVED,
+                updatedRelease.getStatus(),
                 record.getId(),
                 record.getApproverId(),
                 record.getApprovedAt()

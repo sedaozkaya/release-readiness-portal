@@ -29,6 +29,9 @@ public class ReleaseCandidate {
     @Column(name = "data_migration", nullable = false)
     private boolean dataMigration;
 
+    @Column(name = "first_approver_id")
+    private String firstApproverId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ReleaseStatus status;
@@ -73,6 +76,14 @@ public class ReleaseCandidate {
 
     public ReleaseStatus getStatus() {
         return status;
+    }
+    
+    public String getFirstApproverId() {
+        return firstApproverId;
+    }
+
+    public void setFirstApproverId(String firstApproverId) {
+        this.firstApproverId = firstApproverId;
     }
 
     public void transitionTo(ReleaseStatus target) {

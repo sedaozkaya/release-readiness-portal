@@ -156,4 +156,52 @@ class ApprovalIntegrationTest {
         assertEquals(ReleaseStatus.DEPLOYED, releaseRepository.findById(deployedId).orElseThrow().getStatus());
         assertTrue(approvalRecordRepository.findByReleaseId(deployedId).isEmpty());
     }
+    @Test
+    void shouldRequireTwoDistinctApprovalsForDataMigrationRelease() throws Exception {
+        UUID migrationId = UUID.randomUUID();
+        releaseRepository.save(new ReleaseCandidate(
+                migrationId,
+                "payments-app",
+                "v3.0.0",
+                "dev-01",
+                true,
+                ReleaseStatus.READY
+        ));
+        membershipRepository.save(new ProjectMembership("payments-app", "lead-02", ProjectRole.APPROVER));
+        checklistItemRepository.saveAll(List.of(
+                new ChecklistItem(migrationId, "unit tests", ChecklistStatus.PASSED, true),
+                new ChecklistItem(migrationId, "code review", ChecklistStatus.PASSED, true),
+                new ChecklistItem(migrationId, "security scan", ChecklistStatus.PASSED, true)
+        ));
+
+        mockMvc.perform(post("/api/releases/{id}/approve", migrationId)
+                        .header("X-User-Id", "lead-01")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"comment\":\"First approval\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.releaseId").value(migrationId.toString()))
+                .andExpect(jsonPath("$.status").value("PENDING_SECOND_APPROVAL"))
+                .andExpect(jsonPath("$.approverId").value("lead-01"));
+
+        mockMvc.perform(post("/api/releases/{id}/approve", migrationId)
+                        .header("X-User-Id", "lead-01")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"comment\":\"Duplicate approval attempt\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+
+        mockMvc.perform(post("/api/releases/{id}/approve", migrationId)
+                        .header("X-User-Id", "lead-02")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"comment\":\"Second approval\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.releaseId").value(migrationId.toString()))
+                .andExpect(jsonPath("$.status").value("APPROVED"))
+                .andExpect(jsonPath("$.approverId").value("lead-02"));
+
+        ReleaseCandidate persisted = releaseRepository.findById(migrationId).orElseThrow();
+        assertEquals(ReleaseStatus.APPROVED, persisted.getStatus());
+        assertEquals(2, approvalRecordRepository.findByReleaseId(migrationId).size());
+    }
+
 }
