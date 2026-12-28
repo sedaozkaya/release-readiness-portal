@@ -103,7 +103,7 @@ See `docs/proposal.md` (sections 4–6) for the full system boundary and the fea
 | Checklist item | One check for a release candidate (for example "security scan"). Its result is `PASSED`, `FAILED` or `PENDING`. |
 | Required item | A checklist item marked `required`. It must be `PASSED` before approval. Sample data gives every release candidate four required items: "unit tests", "code review", "security scan", "smoke test". |
 | Audit entry | A permanent record of one successful action: who did it, what, the state before and after, when, and any comment or reason. |
-| Data migration flag | Marks a release candidate that changes the database. In this version it is only stored; it gets its own rule in change CHG-01. |
+| Data migration flag | Marks a release candidate that changes the database. Since v0.4 (CHG-01) such a release needs approvals from two different approvers (SR-15). |
 
 ---
 
@@ -388,15 +388,15 @@ APPROVED ──deploy──▶ DEPLOYED ──rollback──▶ ROLLED_BACK
 | Field | Details |
 |---|---|
 | Function | `approve(releaseId, approverId, comment)` |
-| What it does | Checks who is approving, the state and the checklist. If all are fine, records the approval and moves the release candidate to `APPROVED`. |
+| What it does | Checks who is approving, the state and the checklist. If all are fine, records the approval and moves the release candidate to `APPROVED`, or to `PENDING_SECOND_APPROVAL` after the first approval of a data-migration release (SR-15). |
 | Inputs | `releaseId` (in the URL) · `approverId` (header `X-User-Id`) · `comment` (optional, in the body) |
 | Called by | `POST /api/releases/{id}/approve` |
 | Outputs | Approval record (id, release, approver, time) and the new state `APPROVED` |
 | Stored in | Database; one new audit entry; JSON answer with HTTP 200 |
-| Before | State is `READY` |
-| After | State is `APPROVED`; exactly one new approval record; one new audit entry |
-| Order of checks | 1) release exists → 2) caller is an eligible approver → 3) state is `READY` → 4) checklist passed |
-| Errors | 404 unknown release · 403 not an eligible approver or no identity · 409 not `READY`, or another request won the race · 422 checklist not passed (lists the items) |
+| Before | State is `READY`, or `PENDING_SECOND_APPROVAL` and the caller is not the first approver |
+| After | State is `APPROVED` (or `PENDING_SECOND_APPROVAL` after a first approval of a data-migration release); exactly one new approval record; one new audit entry (SR-11, not yet implemented) |
+| Order of checks | 1) release exists → 2) caller is an eligible approver → 3) not the first approver giving the second approval → 4) state allows the move → 5) checklist passed |
+| Errors | 404 unknown release · 403 not an eligible approver, no identity, or the first approver approving again · 409 not `READY` / `PENDING_SECOND_APPROVAL`, or another request won the race · 422 checklist not passed (lists the items) |
 | On error | Nothing changes |
 
 ### FS-02 — Roll Back a Release Candidate
@@ -407,7 +407,7 @@ APPROVED ──deploy──▶ DEPLOYED ──rollback──▶ ROLLED_BACK
 | What it does | Records that a deployed release candidate was rolled back and moves it to `ROLLED_BACK`. |
 | Inputs | `releaseId` (in the URL) · `operatorId` (header `X-User-Id`) · `reason` (in the body, 1–500 characters after removing spaces at both ends) |
 | Called by | `POST /api/releases/{id}/rollback` |
-| Outputs | Rollback record (who, when, why, which version is live again or "none") and the new state `ROLLED_BACK` |
+| Outputs | Rollback record (who, when, why) and the new state `ROLLED_BACK`. Recording which version is live again (SR-10) is not implemented yet. |
 | Stored in | Database; one new audit entry; JSON answer with HTTP 200 |
 | Before | State is `DEPLOYED` |
 | After | State is `ROLLED_BACK` (final); exactly one rollback record; the earlier deployment record is kept |
@@ -430,7 +430,7 @@ Based on Ebru's table (DOC-UML-01). Conditions are checked from top to bottom, i
 | **Refuse with 422** (names the items not passed) | | | **X** | |
 | **Approve:** state becomes `APPROVED`, one approval record | | | | **X** |
 
-The data migration rule (two approvers) is added to this table only when change CHG-01 is approved.
+After CHG-01, a data-migration release follows the same checks, plus one more: in `PENDING_SECOND_APPROVAL` the first approver is refused with 403 (FS-01, SR-15). The first approval then gives `PENDING_SECOND_APPROVAL` instead of `APPROVED`.
 
 ---
 
@@ -515,14 +515,14 @@ The data migration rule (two approvers) is added to this table only when change 
 | POST | `/api/releases` | Create a release candidate | SR-01 |
 | PUT | `/api/releases/{id}/checklist/{item}` | Record a check result | SR-07 |
 | POST | `/api/releases/{id}/submit` | Send for approval | SR-08 |
-| POST | `/api/releases/{id}/approve` | Approve (already built) | SR-02, SR-03 |
+| POST | `/api/releases/{id}/approve` | Approve | SR-02, SR-03, SR-15 |
 | POST | `/api/releases/{id}/reject` | Reject with a reason | SR-09 |
 | POST | `/api/releases/{id}/deploy` | Record a deployment | SR-05 |
 | POST | `/api/releases/{id}/rollback` | Record a rollback with a reason | SR-06, SR-10 |
 | GET | `/api/projects/{projectId}/releases` | Show a project's history | SR-14 |
 | GET | `/api/health` | Health check | — |
 
-Every request that changes data sends the header `X-User-Id`.
+Every request that changes data sends the header `X-User-Id`. Implemented on `main`: approve, deploy, rollback and health. The other endpoints are specified but not built yet.
 
 ### 12.2 Error Codes
 
@@ -608,6 +608,6 @@ All four were asked in interview INT-01 on 2026-12-28 (`docs/elicitation/intervi
 | 0.1 | 2026-12-15 | Zeynep | First baseline draft: 6 UR, 14 SR, 5 ORG, lifecycle, 2 detailed specifications, 3 scenarios, API, traceability. |
 | 0.2 | 2026-12-16 | Zeynep, Ebru | Added NFR-01…NFR-04 and the decision table from DOC-UML-01. Decision table follows the code's order of checks; C1 includes the project role. SR-02: an empty checklist also blocks approval (same as REQ-01 code). |
 | 0.3 | 2026-12-16 | Zeynep | Rewritten in plain language for easier reading; added "At a Glance". No requirement changed. |
-| 0.4 | 2026-12-28 | Zeynep | Applied CHG-01: new SR-15, lifecycle arrows T3a, T3b, T4b, decision D-02 updated. Statuses updated after INT-01 and merged PRs (#18, #24–#28). Open questions answered from INT-01. CHG-02 recorded in the change log but deferred. |
+| 0.4 | 2026-12-28 | Zeynep | Applied CHG-01: new SR-15, lifecycle arrows T3a, T3b, T4b, FS-01, decision table note, glossary and API table updated, decision D-02 updated. Statuses updated after INT-01 and merged PRs (#18, #24–#28). Open questions answered from INT-01. CHG-02 recorded in the change log but deferred. |
 
 Requirement changes after this baseline are recorded in `docs/change-log.md` (CHG-xx) and appear here as a new version.
