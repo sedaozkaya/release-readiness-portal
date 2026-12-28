@@ -4,11 +4,11 @@
 | | |
 |---|---|
 | Course | Software Engineering Semester Project (Fall 2026), Topic 12 |
-| Version | 0.3 (baseline draft) |
+| Version | 0.4 (baseline + CHG-01, confirmed with the client in INT-01) |
 | Owner | Zeynep |
 | Reviewers | Seda, Ebru |
 | Kanban task | REQ-BASE-01 (#3) |
-| Status | Draft. All requirements are *Proposed* until the client role-player confirms them (interview INT-01). |
+| Status | Baseline. Requirements confirmed in interview INT-01 (2026-12-28) are *Approved*; merged ones are *Implemented*. Change CHG-01 is applied (SR-15); CHG-02 is recorded but deferred (`docs/change-log.md`). |
 
 ---
 
@@ -19,12 +19,14 @@
 **The life of a release candidate:**
 
 ```
-DRAFT ──submit──▶ READY ──approve──▶ APPROVED ──deploy──▶ DEPLOYED ──rollback──▶ ROLLED_BACK
-                    │
-                    └──reject──▶ REJECTED
+DRAFT ──submit──▶ READY
+READY ──approve──▶ APPROVED                       (no data migration)
+READY ──approve──▶ PENDING_SECOND_APPROVAL ──approve (another approver)──▶ APPROVED   (data migration)
+READY or PENDING_SECOND_APPROVAL ──reject──▶ REJECTED
+APPROVED ──deploy──▶ DEPLOYED ──rollback──▶ ROLLED_BACK
 ```
 
-**The six main rules:**
+**The seven main rules:**
 
 1. Every release candidate belongs to one project and has a unique version number in that project.
 2. A release candidate can be approved only if all required checks have passed.
@@ -32,6 +34,7 @@ DRAFT ──submit──▶ READY ──approve──▶ APPROVED ──deploy�
 4. A release candidate can only move along the arrows above. Any other move is refused.
 5. Only an approved release candidate can be deployed.
 6. Only a deployed release candidate can be rolled back, and only with a written reason.
+7. A release candidate with a data migration needs approvals from two different approvers (change CHG-01).
 
 ---
 
@@ -80,7 +83,8 @@ See `docs/proposal.md` (sections 4–6) for the full system boundary and the fea
 
 - `docs/proposal.md` (v0.5)
 - `docs/elicitation/scenario-analysis.md` (scenario walkthroughs SA-01…SA-05)
-- `docs/elicitation/interview-01.md` (client interview INT-01, planned)
+- `docs/elicitation/interview-01.md` (client interview INT-01, done 2026-12-28)
+- `docs/change-log.md` (requirement changes CHG-01, CHG-02)
 - `docs/kanban-policy.md`
 - Course project guide, Topic 12 description ("Topic 12 brief")
 - I. Sommerville, *Software Engineering*, Chapter 4
@@ -124,23 +128,23 @@ A developer shall be able to create a release candidate in a project they belong
 
 **UR-02 — Record check results**
 A project member shall be able to record the result of each check of a release candidate.
-> User / Functional · Source: Topic 12 brief, SA-02 · Reason: readiness must be based on recorded results, not on a chat message · Must · Depends on: UR-01 · Proposed · v0.1 · Tested by: integration test
+> User / Functional · Source: Topic 12 brief, SA-02 · Reason: readiness must be based on recorded results, not on a chat message · Must · Depends on: UR-01 · Approved (INT-01) · v0.1 · Tested by: integration test
 
 **UR-03 — Approve or reject**
 An approver of a project shall be able to approve or reject a release candidate of that project after it has been sent for approval.
-> User / Functional · Source: Topic 12 brief, SA-02, SA-03 · Reason: approval is the main gate · Must · Depends on: UR-02 · Proposed · v0.1 · Tested by: TDD unit tests, acceptance test
+> User / Functional · Source: Topic 12 brief, SA-02, SA-03 · Reason: approval is the main gate · Must · Depends on: UR-02 · Approved (INT-01) · v0.1 · Tested by: TDD unit tests, acceptance test
 
 **UR-04 — Record a deployment**
 An operations member of a project shall be able to record that an approved release candidate was deployed.
-> User / Functional · Source: Topic 12 brief, SA-01 · Reason: deployments must be traceable and must follow approval · Must · Depends on: UR-03 · Proposed · v0.1 · Tested by: TDD unit tests, integration test
+> User / Functional · Source: Topic 12 brief, SA-01 · Reason: deployments must be traceable and must follow approval · Must · Depends on: UR-03 · Approved (INT-01) · v0.1 · Tested by: TDD unit tests, integration test
 
 **UR-05 — Record a rollback**
 An operations member of a project shall be able to record that a deployed release candidate was rolled back, and why.
-> User / Functional · Source: Topic 12 brief, SA-05 · Reason: after an incident the team must know what was rolled back, by whom and why · Must · Depends on: UR-04 · Proposed · v0.1 · Tested by: TDD unit tests, acceptance test
+> User / Functional · Source: Topic 12 brief, SA-05 · Reason: after an incident the team must know what was rolled back, by whom and why · Must · Depends on: UR-04 · Approved (INT-01) · v0.1 · Tested by: TDD unit tests, acceptance test
 
 **UR-06 — See the history**
 A project member shall be able to see all release candidates of the project and everything that happened to each one.
-> User / Functional · Source: proposal section 3 (problem 4), SA-01 · Reason: the team must answer "what went live, who approved it, when was it rolled back" without searching chat logs · Should · Depends on: UR-01…UR-05 · Proposed · v0.1 · Tested by: acceptance test
+> User / Functional · Source: proposal section 3 (problem 4), SA-01 · Reason: the team must answer "what went live, who approved it, when was it rolled back" without searching chat logs · Should · Depends on: UR-01…UR-05 · Approved (INT-01) · v0.1 · Tested by: acceptance test
 
 ---
 
@@ -180,7 +184,7 @@ The system shall refuse to approve a release candidate if any required checklist
 
 **Example:** `v2.3.0` is `READY`; "security scan" is `FAILED`, everything else `PASSED`. `lead-01` approves → 422 naming "security scan". The state stays `READY`; no approval is recorded.
 
-> System / Functional · Source: Topic 12 brief ("required checks must pass before approval"), SA-02 · Reason: stops unverified releases · Must · Depends on: SR-07 · In review (PR #18) · v0.2 · Tested by: TDD unit tests (TDD-1), integration test
+> System / Functional · Source: Topic 12 brief ("required checks must pass before approval"), SA-02 · Reason: stops unverified releases · Must · Depends on: SR-07 · Implemented (PR #18), confirmed in INT-01 · v0.2 · Tested by: TDD unit tests (TDD-1), integration test
 
 ### SR-03 — Only eligible approvers can approve *(REQ-02)*
 
@@ -206,7 +210,7 @@ The system shall change the state of a release candidate only along the arrows i
 
 **Example:** `v2.3.0` is already `DEPLOYED`. `lead-01` tries to approve it → 409 with current state `DEPLOYED`; nothing changes.
 
-> System / Functional · Source: Topic 12 brief ("state transitions are controlled"), SA-01, SA-05 · Reason: one predictable path for every release · Must · Depends on: — · Proposed · v0.1 · Tested by: TDD unit tests (TDD-3), state-transition test matrix
+> System / Functional · Source: Topic 12 brief ("state transitions are controlled"), SA-01, SA-05 · Reason: one predictable path for every release · Must · Depends on: — · Implemented (PR #24), revised by CHG-01 (PR #28) · v0.4 · Tested by: TDD unit tests (TDD-3), state-transition test matrix
 
 ### SR-05 — No deployment without approval *(REQ-04)*
 
@@ -218,7 +222,7 @@ The system shall record a deployment only for an `APPROVED` release candidate an
 
 **Example:** `v2.4.0` is `READY`. `ops-01` tries to deploy it → 409; the state stays `READY`; no deployment is recorded.
 
-> System / Functional · Source: Topic 12 brief, SA-01 · Reason: nothing goes live without approval · Must · Depends on: SR-04 · Proposed · v0.1 · Tested by: TDD unit tests (TDD-4), integration test, acceptance test
+> System / Functional · Source: Topic 12 brief, SA-01 · Reason: nothing goes live without approval · Must · Depends on: SR-04 · Implemented (PR #26), confirmed in INT-01 · v0.1 · Tested by: TDD unit tests (TDD-4), integration test, acceptance test
 
 ### SR-06 — Rollback only after deployment, with a reason *(REQ-05)*
 
@@ -231,7 +235,7 @@ The system shall record a rollback only for a `DEPLOYED` release candidate, only
 
 **Example:** `v2.6.0` is `DEPLOYED`. `ops-01` rolls it back with the reason "Payment errors after release" → state `ROLLED_BACK`, with a rollback record (who, when, why). A second rollback → 409.
 
-> System / Functional · Source: Topic 12 brief ("rollback records"), SA-05, decision D-05 · Reason: rollbacks must be controlled and explained · Must · Depends on: SR-04, SR-05 · Proposed · v0.1 · Tested by: TDD unit tests (TDD-5), acceptance test
+> System / Functional · Source: Topic 12 brief ("rollback records"), SA-05, decision D-05 · Reason: rollbacks must be controlled and explained · Must · Depends on: SR-04, SR-05 · Implemented (PR #25, #27) · v0.1 · Tested by: TDD unit tests (TDD-5), acceptance test
 
 ### SR-07 — Checklist items *(UR-02)*
 
@@ -242,7 +246,7 @@ The system shall keep a list of checklist items for each release candidate. Each
 - A user who is not a project member → **403**.
 - Any state other than `DRAFT` or `READY` → **409**. Results are frozen after a decision.
 
-> System / Functional · Source: UR-02, SA-02 · Reason: the evidence must be complete and editable until a decision is made · Must · Depends on: SR-01 · Proposed · v0.1 · Tested by: unit test, integration test
+> System / Functional · Source: UR-02, SA-02 · Reason: the evidence must be complete and editable until a decision is made · Must · Depends on: SR-01 · Approved (INT-01) · v0.1 · Tested by: unit test, integration test
 
 ### SR-08 — Send for approval *(UR-03)*
 
@@ -282,7 +286,7 @@ The system shall write a permanent audit entry for every successful action: crea
 - Refused requests create no entry.
 - Entries can never be edited or deleted.
 
-> System / Functional · Source: proposal section 3 (problem 4), SA-01 · Reason: the reliable history the client is missing today · Should · Depends on: SR-01…SR-09 · Proposed · v0.1 · Tested by: integration test
+> System / Functional · Source: proposal section 3 (problem 4), SA-01 · Reason: the reliable history the client is missing today · Should · Depends on: SR-01…SR-09 · Approved (INT-01) · v0.1 · Tested by: integration test
 
 ### SR-12 — Two requests at the same time *(REQ-03)*
 
@@ -304,7 +308,21 @@ The system shall read the caller's identity from the `X-User-Id` header and chec
 
 The system shall return all release candidates of a project, newest first, each with its state, checklist, approval, deployment, rollback and audit entries. A user who is not a member of the project → **403**.
 
-> System / Functional · Source: UR-06 · Reason: supports incident investigation · Should · Depends on: SR-11 · Proposed · v0.1 · Tested by: acceptance test
+> System / Functional · Source: UR-06 · Reason: supports incident investigation · Should · Depends on: SR-11 · Approved (INT-01) · v0.1 · Tested by: acceptance test
+
+### SR-15 — Second approval for data-migration releases *(REQ-06, CHG-01)*
+
+The system shall require two approvals from two different eligible approvers for a release candidate whose data migration flag is set. After the first approval the state becomes `PENDING_SECOND_APPROVAL`; after the second it becomes `APPROVED`.
+
+**Rules:**
+- Both approvers must pass SR-03 (approver of the project, not the author) and the checklist gate SR-02.
+- The first approver cannot also give the second approval → **403**; the state stays `PENDING_SECOND_APPROVAL`.
+- A release candidate without a data migration still needs only one approval.
+- The API answer shows the real state after each approval.
+
+**Example:** `v3.0.0` has a data migration and is `READY`. `lead-01` approves → `PENDING_SECOND_APPROVAL`. `lead-01` approves again → 403. `lead-02` approves → `APPROVED`.
+
+> System / Functional · Source: instructor Change Challenge (issue #12), CHG-01 · Reason: a data migration is hard to undo, so one person must not push it alone · Must · Depends on: SR-02, SR-03, SR-04 · Implemented (PR #28) · v0.4 · Tested by: TDD unit tests (TDD-6, `SecondApprovalServiceTest`), integration test (`ApprovalIntegrationTest`)
 
 ---
 
@@ -338,23 +356,28 @@ Written by Ebru (task DOC-UML-01). Each target says what is measured, the limit,
 ## 8. Release Candidate Lifecycle
 
 ```
-DRAFT ──submit──▶ READY ──approve──▶ APPROVED ──deploy──▶ DEPLOYED ──rollback──▶ ROLLED_BACK
-                    │
-                    └──reject──▶ REJECTED
+DRAFT ──submit──▶ READY
+READY ──approve──▶ APPROVED                       (no data migration)
+READY ──approve──▶ PENDING_SECOND_APPROVAL ──approve (another approver)──▶ APPROVED   (data migration)
+READY or PENDING_SECOND_APPROVAL ──reject──▶ REJECTED
+APPROVED ──deploy──▶ DEPLOYED ──rollback──▶ ROLLED_BACK
 ```
 
 | # | From | Action | To | Who | Condition | Rule |
 |---|---|---|---|---|---|---|
 | T1 | — | create | `DRAFT` | DEVELOPER of the project | valid, unique version | SR-01 |
 | T2 | `DRAFT` | submit | `READY` | the author | — | SR-08 |
-| T3 | `READY` | approve | `APPROVED` | eligible approver | all required items `PASSED` | SR-02, SR-03 |
+| T3 | `READY` | approve | `APPROVED` | eligible approver | release without data migration; all required items `PASSED` | SR-02, SR-03 |
+| T3a | `READY` | approve | `PENDING_SECOND_APPROVAL` | eligible approver | data migration release; all required items `PASSED` | SR-15 |
+| T3b | `PENDING_SECOND_APPROVAL` | approve | `APPROVED` | eligible approver who is not the first approver | all required items `PASSED` | SR-15 |
 | T4 | `READY` | reject | `REJECTED` | eligible approver | a reason is given | SR-09 |
+| T4b | `PENDING_SECOND_APPROVAL` | reject | `REJECTED` | eligible approver | a reason is given | SR-09, SR-15 |
 | T5 | `APPROVED` | deploy | `DEPLOYED` | OPERATIONS of the project | — | SR-05 |
 | T6 | `DEPLOYED` | rollback | `ROLLED_BACK` | OPERATIONS of the project | a reason is given | SR-06 |
 
 - **Final states:** `REJECTED` and `ROLLED_BACK`.
 - **Every other move is refused with 409** (SR-04).
-- **About `PENDING_SECOND_APPROVAL`:** this state exists in the code, but no arrow leads to it in this version. It will be used only after change CHG-01 (REQ-06) is approved. This table and the diagram will then be updated and the change recorded in section 16.
+- **About `PENDING_SECOND_APPROVAL`:** added by change CHG-01 in v0.4 (T3a, T3b, T4b). Before v0.4 the state existed in the code but no arrow led to it.
 
 ---
 
@@ -541,10 +564,10 @@ A relational database stores the data: H2 (in memory) for development and tests,
 |---|---|---|---|---|---|
 | REQ-01 | SR-02 | UR-03 | #7 | Seda | TDD-1, `ChecklistServiceTest` |
 | REQ-02 | SR-03, SR-13 | UR-03 | #8 | Seda | TDD-2, `ApprovalServiceTest`, `ApprovalIntegrationTest`, `ApprovalEligibilityAcceptanceTest` |
-| REQ-03 | SR-04, SR-12 | UR-03…UR-05 | #9 | Zeynep | TDD-3 (planned) |
-| REQ-04 | SR-05 | UR-04 | #10 | Zeynep | TDD-4 (planned) |
-| REQ-05 | SR-06, SR-10 | UR-05 | #11 | Ebru | TDD-5 (planned) |
-| REQ-06 | changes SR-03 / SR-04 through CHG-01 | UR-03 | #12 | Ebru | TDD-6 (planned) |
+| REQ-03 | SR-04, SR-12 | UR-03…UR-05 | #9 | Zeynep | TDD-3, `ReleaseCandidateTransitionTest`, `ApprovalIntegrationTest` |
+| REQ-04 | SR-05 | UR-04 | #10 | Zeynep | TDD-4, `DeploymentServiceTest`, `DeploymentIntegrationTest`, `DeploymentGateAcceptanceTest` |
+| REQ-05 | SR-06, SR-10 | UR-05 | #11 | Ebru | TDD-5, `RollbackServiceTest`, `RollbackIntegrationTest` |
+| REQ-06 | SR-15 (CHG-01), changes SR-04 | UR-03 | #12 | Ebru | TDD-6, `SecondApprovalServiceTest`, `ApprovalIntegrationTest` |
 | — | SR-01, SR-07, SR-08, SR-09, SR-11, SR-14 | UR-01, UR-02, UR-03, UR-06 | **no card yet** | **to be assigned** | — |
 
 The full chain (requirement → diagram → code → test → PR → release) is in the final report.
@@ -553,12 +576,14 @@ The full chain (requirement → diagram → code → test → PR → release) is
 
 ## 14. Open Questions
 
-| ID | Question | What we assume until answered | Ask in |
+All four were asked in interview INT-01 on 2026-12-28 (`docs/elicitation/interview-01.md`).
+
+| ID | Question | Client's answer | Result |
 |---|---|---|---|
-| OQ-01 | Can a rejected release be sent again? | No (A-05) | INT-01 Q10 |
-| OQ-02 | Is there an emergency way to deploy without approval? | No (A-04) | INT-01 Q11 |
-| OQ-03 | What if a check fails after approval? | Out of scope (A-06) | INT-01 Q6 |
-| OQ-04 | Are all four checks required for every release? | Yes | INT-01 Q4 |
+| OQ-01 | Can a rejected release be sent again? | Yes, back to draft (Q4) | Kept "final" for this version (INT-01 F-12); proposed for team confirmation |
+| OQ-02 | Is there an emergency way to deploy without approval? | No, never (Q10 follow-up) | Closed — confirms SR-05 |
+| OQ-03 | What if a check fails after approval? | Cancel the approval and notify the approver (Q8) | Backlog (INT-01 F-09) |
+| OQ-04 | Which checks are required? | Tests, security scan, database change review (Q5) | Closed — checklist items stay configurable (D-07) |
 
 ---
 
@@ -567,7 +592,7 @@ The full chain (requirement → diagram → code → test → PR → release) is
 | ID | Decision | Why |
 |---|---|---|
 | D-01 | The state "waiting for approval" is called `READY`. The proposal used `READY_FOR_APPROVAL` until v0.4 and was aligned in v0.5. | Same name as the existing code and the decision table. |
-| D-02 | `PENDING_SECOND_APPROVAL` is not used in this version. It comes only with change CHG-01 (REQ-06). | The course wants the change shown as before → after. |
+| D-02 | `PENDING_SECOND_APPROVAL` was not used up to v0.3; it is used from v0.4 by change CHG-01 (SR-15). | The course wants the change shown as before → after. |
 | D-03 | Checks are verified when approving, not when sending for approval. | REQ-01 is an approval rule, and results can still change while waiting. |
 | D-04 | A request without a user identity gets 403. | Same as the existing REQ-02 code. |
 | D-05 | A rollback reason is required from the start (REQ-05). | Team decision of 2026-12-08; it is not a later change. |
@@ -583,5 +608,6 @@ The full chain (requirement → diagram → code → test → PR → release) is
 | 0.1 | 2026-12-15 | Zeynep | First baseline draft: 6 UR, 14 SR, 5 ORG, lifecycle, 2 detailed specifications, 3 scenarios, API, traceability. |
 | 0.2 | 2026-12-16 | Zeynep, Ebru | Added NFR-01…NFR-04 and the decision table from DOC-UML-01. Decision table follows the code's order of checks; C1 includes the project role. SR-02: an empty checklist also blocks approval (same as REQ-01 code). |
 | 0.3 | 2026-12-16 | Zeynep | Rewritten in plain language for easier reading; added "At a Glance". No requirement changed. |
+| 0.4 | 2026-12-28 | Zeynep | Applied CHG-01: new SR-15, lifecycle arrows T3a, T3b, T4b, decision D-02 updated. Statuses updated after INT-01 and merged PRs (#18, #24–#28). Open questions answered from INT-01. CHG-02 recorded in the change log but deferred. |
 
 Requirement changes after this baseline are recorded in `docs/change-log.md` (CHG-xx) and appear here as a new version.

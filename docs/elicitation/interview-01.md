@@ -1,104 +1,114 @@
 # Elicitation Record INT-01 — Role-Player Interview (Release Approver)
 
-**Technique:** Semi-structured interview (direct stakeholder interaction)
-**Related task:** REQ-BASE-01 (#3)
-**Status:** Planned — answers are filled in only during or right after the real session
+**Technique:** Structured interview by phone (direct stakeholder interaction). The interviewer read each question with its answer options; the participant chose an option or answered in their own words. Two follow-up questions were asked the same day.
+**Related task:** REQ-BASE-01 (#3), VAL-01 (#14)
+**Status:** Done — answers recorded as given
 
 | Field | Value |
 |---|---|
-| Date | [YYYY-MM-DD — fill in on the day of the session] |
-| Role-player | [Name], acting as Release Approver / Tech Lead of the simulated client |
-| Interviewers | Zeynep (lead), [other members present] |
-| Duration | [minutes] |
+| Date | 2026-12-28 |
+| Participant | P1 — senior software engineer, acting as Release Approver / Tech Lead of the simulated client. Name withheld at the participant's request. |
+| Interviewer | Zeynep |
+| Channel | Phone |
 | Recording | Written notes only (no audio) |
+| Questions | 21 (19 multiple choice, 2 open) + 2 follow-ups |
 
-> Rule: Write down what the role-player actually said. If a question is not answered, mark it "Unanswered" and move it to the open questions section with our working assumption. Do not fill in answers after the fact from our own design.
-
----
-
-## 1. Current Practice
-
-**Q1.** How is a release approved today, step by step?
-- Answer:
-
-**Q2.** Where are approvals and checklist results recorded today?
-- Answer:
-
-**Q3.** Can you describe a recent problem caused by a release that should not have gone out?
-- Answer:
-
-## 2. Checklist and Readiness
-
-**Q4.** Which checks must pass before a release can be approved? Are all of them required for every release?
-- Answer:
-- Assumption being checked: four required items — unit tests, code review, security scan, staging smoke test — all required for every release.
-
-**Q5.** Who enters or updates a checklist result? Can a result change after it was recorded?
-- Answer:
-- Assumption being checked: any member of the project may record or update results while the release is in DRAFT or READY.
-
-**Q6.** What should happen if a check result changes from PASSED to FAILED after a release was approved?
-- Answer:
-- Assumption being checked: out of baseline scope; results are frozen after approval.
-
-## 3. Approval Authority
-
-**Q7.** Who may approve a release? Is this decided per project or company-wide?
-- Answer:
-- Assumption being checked: per project; only members with the APPROVER role in that project.
-
-**Q8.** May a person approve their own release if they also hold the approver role?
-- Answer:
-- Assumption being checked: no.
-
-**Q9.** How many approvals does a normal release need? Are there releases that need more?
-- Answer:
-- Assumption being checked: one eligible approval in the baseline.
-
-**Q10.** When an approver rejects a release, must they give a reason? Can a rejected release be resubmitted?
-- Answer:
-- Assumption being checked: reason required; a rejected release is final and a new version must be registered.
-
-## 4. Deployment and Rollback
-
-**Q11.** Who records that a release was deployed? Can an unapproved release ever be deployed, for example in an emergency?
-- Answer:
-- Assumption being checked: only OPERATIONS members; no emergency exception in the baseline.
-
-**Q12.** When you roll back, what do you need to know afterwards?
-- Answer:
-- Assumption being checked: who rolled back, when, and which earlier version became current again.
-
-**Q13.** Can a release be rolled back if it was never deployed, or rolled back twice?
-- Answer:
-- Assumption being checked: no.
-
-## 5. History and Reporting
-
-**Q14.** After an incident, which questions do you need the history to answer?
-- Answer:
-
-**Q15.** Who should be able to view the history of a project's releases?
-- Answer:
-- Assumption being checked: project members only.
+> Rule: This record contains what the participant said. Questions not answered are marked "Unanswered". Our comparison with the SRS is kept separate, in the Findings section.
 
 ---
 
-## Findings
+## 1. Answers
 
-| ID | Finding (what was said) | Source question | Resulting requirement candidate |
-|---|---|---|---|
-| F-01 | | | |
-| F-02 | | | |
+### A. Approval authority
 
-## Open Questions and Working Assumptions
-
-| ID | Open question | Working assumption until answered | Owner | Status |
-|---|---|---|---|---|
-| OQ-01 | | | | |
-
-## Decisions Taken After the Session
-
-| Date | Decision | Affected requirements |
+| # | Question | Answer |
 |---|---|---|
-| | | |
+| 1 | Who may approve a release? | Only members with the approver role in that project |
+| 2 | May the author approve their own release? | Only in an emergency, with a written justification |
+| 3 | May an approver of another project approve this project's release? | Only if that project's team allows it |
+| 4 | What happens to a rejected release? | It goes back to draft and can be resubmitted after fixes |
+
+### B. Checklist
+
+| # | Question | Answer |
+|---|---|---|
+| 5 | Which checks are required before approval? (multiple) | Tests (unit + integration), security scan, database change review |
+| 6 | What if a required check has not passed (failed or still pending)? | The team gets a warning that states the urgency; a failed check writes an error log entry, a pending check writes a warning log entry. **Follow-up:** approval must be blocked. |
+| 7 | Can a release with no checks be approved? | No, at least one check is required |
+| 8 | What if a check result changes after approval (e.g. a test fails later)? | Both: the approval is cancelled and the release waits for approval again, **and** the approver is notified |
+
+### C. Deployment and rollback
+
+| # | Question | Answer |
+|---|---|---|
+| 9 | Who may deploy an approved release? | In small projects team members are not separated much; in large work, the Operations team |
+| 10 | Can an unapproved release be deployed? | First answer: only in an emergency, with justification. **Follow-up (same day):** no — unapproved releases must never go live; the participant is very strict on this. |
+| 11 | Is a rollback reason required? | Only in production |
+| 12 | How should the rollback reason be written? | As a link to an incident record (ticket) |
+| 13 | Can a rolled-back release be deployed again? | Yes, the same release once the problem is fixed |
+
+### D. Data migration and history
+
+| # | Question | Answer |
+|---|---|---|
+| 14 | How many approvals for releases with a data migration? | An approver plus a database owner |
+| 15 | How long can an approved release wait before deployment? | The approval should expire after **7 days** |
+| 16 | What should a release's history show? (multiple) | Who approved and when, with the check results; who deployed and when; who rolled back and why; all state changes |
+| 17 | Who may view the history? | Only members of the project |
+
+### E. Priorities and open questions
+
+| # | Question | Answer |
+|---|---|---|
+| 18 | What matters most? (one) | Speed |
+| 19 | What should happen on an unauthorized approval attempt? | It is recorded and a manager is notified |
+| 20 | Any need or concern we did not ask about? | "The product should help me see errors in the release history without slowing down how fast I release. For security, unapproved releases must not go live; I am very sensitive about this. Speed and security are both very important to me." |
+| 21 | Anything that can wait for a later version? | "Permission areas do not have to be very strict in the first version; we can narrow people's permissions and work areas later." |
+
+---
+
+## 2. Findings (comparison with SRS v0.3)
+
+| ID | What was said | Q | SRS today | Result |
+|---|---|---|---|---|
+| F-01 | Only the project's approvers may approve | 1 | SR-03 | Confirmed |
+| F-02 | Tests, security scan and DB change review are required checks | 5 | SR-02, SR-07 | Confirmed |
+| F-03 | A failed or pending required check blocks approval | 6 | SR-02 (422) | Confirmed |
+| F-04 | A release with an empty checklist cannot be approved | 7 | SR-02 (422) | Confirmed |
+| F-05 | An unapproved release must never be deployed | 10, 20 | SR-05 (409) | Confirmed |
+| F-06 | History shows approvals, checks, deployments, rollbacks and all state changes | 16 | SR-11, SR-14 | Confirmed |
+| F-07 | Only project members may view history | 17 | SR-14 | Confirmed |
+| F-08 | Approval expires after 7 days | 15 | Not covered | New → CHG-02 |
+| F-09 | Approval is cancelled and the approver notified if a check fails after approval | 8 | Not covered (results frozen after approval) | New |
+| F-10 | Author may self-approve in an emergency with justification | 2 | SR-03: never | Conflict |
+| F-11 | Cross-project approval if that team allows it | 3 | SR-03: never | Conflict |
+| F-12 | A rejected release goes back to draft | 4 | SR-09: REJECTED is final | Conflict |
+| F-13 | In small projects anyone in the team may deploy | 9 | SR-05: OPERATIONS only | Conflict |
+| F-14 | Rollback reason required only in production | 11 | SR-06: always required (D-05) | Conflict |
+| F-15 | Rollback reason as a ticket link | 12 | SR-06: free text, max 500 chars | New |
+| F-16 | A rolled-back release can be deployed again | 13 | SR-04: ROLLED_BACK is final | Conflict |
+| F-17 | Data migration needs an approver plus a database owner | 14 | CHG-01: two different approvers | Conflict with CHG-01 |
+| F-18 | Unauthorized approval attempts are recorded and a manager is notified | 19 | NFR-02 (recording only) | Partly new |
+| F-19 | Speed is the top priority, together with security | 18, 20 | NFR (performance) | Note |
+| F-20 | Permissions may be less strict in the first version | 21 | — | Supports deferring F-10, F-11, F-13 |
+
+## 3. Open Questions and Working Assumptions
+
+| ID | Open question | Working assumption | Status |
+|---|---|---|---|
+| OQ-01 | Emergency deployment without approval (Q10 vs Q20) | Never allowed | Closed — follow-up on 2026-12-28 |
+| OQ-02 | Does a failed check only warn, or also block? (Q6) | Blocks approval | Closed — follow-up on 2026-12-28 |
+| OQ-03 | Who is the "database owner" in Q14? The system has no such role. | CHG-01 rule (two different approvers) stays | Open |
+| OQ-04 | "Production only" in Q11: the system has no environments. | Reason is always required (D-05) | Open |
+
+## 4. Proposed Decisions (to be confirmed by the team)
+
+| Finding | Proposed decision | Reason | Affected |
+|---|---|---|---|
+| F-01 – F-07 | Mark the related requirements as confirmed | Participant agreed | SR-02, SR-03, SR-05, SR-07, SR-11, SR-14 |
+| F-08 | Record as **CHG-02**; accepted, scheduled for the next version | Genuine new need from the client; not in the current scope | SR-05 (deploy gate) |
+| F-09, F-15, F-18 | Add to backlog for a later version | Need notifications or links to outside tools that the baseline does not have | SR-02, SR-06, NFR-02 |
+| F-10, F-11, F-13 | Keep the current rule | Participant said permissions can be less strict later (Q21); the strict rule is safer and already built and tested | SR-03, SR-05 |
+| F-12, F-16 | Keep REJECTED and ROLLED_BACK as final; a fix is a new version | Keeps the history of each version clear; already built and tested | SR-04, SR-09 |
+| F-14 | Keep "reason always required" | No environment concept in the system (OQ-04) | SR-06 |
+| F-17 | Keep CHG-01 as given by the instructor; note the client's view | Instructor's change request takes priority; no database-owner role exists (OQ-03) | REQ-06 |
