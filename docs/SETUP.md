@@ -35,6 +35,8 @@ Expected response:
 
 The health endpoint is `/api/health` (implemented by `HealthController`). Spring Boot Actuator is not used in this project.
 
+> If port 8080 is already used by another program on your machine (check with `lsof -nP -iTCP:8080 -sTCP:LISTEN` on macOS/Linux), change the host port in `docker-compose.yml` (for example `"8081:8080"`) and call `http://localhost:8081/api/health`.
+
 ## 3. Configuration and Secrets
 
 - Configuration is read from environment variables (`DB_URL`, `DB_USER`, `DB_PASS`). Defaults in `docker-compose.yml` are local-only placeholders.
@@ -54,6 +56,13 @@ mvn spring-boot:run
 ```
 
 With no `DB_URL` set, the application uses an in-memory H2 database (`jdbc:h2:mem:portaldb`). Data is lost when the process stops.
+
+If the start fails with "Port 8080 was already in use", start on another port and use that port in the health check:
+
+```bash
+SERVER_PORT=8081 mvn spring-boot:run
+curl http://localhost:8081/api/health
+```
 
 ## 5. Run the Test Suite
 
@@ -154,4 +163,4 @@ Rehearsed locally on Docker Desktop `28.3.2` / Docker Compose `v2.39.1`:
 
 - No seed/`data.sql` file exists in the repository yet. Until it is added, a fresh database starts empty.
 - `ddl-auto: update` is acceptable for this course project but is not a production migration strategy (a tool such as Flyway would replace it).
-- Independent setup attempt: pending (Zeynep, `docs/independent-setup-log.md`). Issues she finds will be fixed in this guide.
+- Independent setup: the path without Docker (Sections 4–5) was verified by Zeynep on 2026-12-28; the Docker Compose path still needs an independent run. See `docs/independent-setup-log.md`.
