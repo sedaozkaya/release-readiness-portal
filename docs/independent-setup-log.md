@@ -25,7 +25,7 @@ Owner: Zeynep | Related: VAL-01 (#14), NFR-04, RSK-08 | Guide tested: `docs/SETU
 | 6 | `SERVER_PORT=8081 mvn spring-boot:run` | OK — application started |
 | 7 | `curl http://localhost:8081/api/health` | OK — returned `UP` |
 
-Total time from clone to `UP`: about 3 minutes, including finding the port problem. NFR-04's 10-minute target is met for the path without Docker.
+Total time from clone to `UP`: 2 min 41 s (19:38:42 → 19:41:23), including finding the port problem. NFR-04's 10-minute target is met for the path without Docker.
 
 ### Findings
 
