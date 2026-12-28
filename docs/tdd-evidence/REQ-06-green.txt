@@ -1,0 +1,128 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< com.portal:release-readiness-portal >-----------------
+[INFO] Building Release Readiness Portal 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ release-readiness-portal ---
+[INFO] argLine set to -javaagent:/root/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/app/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ release-readiness-portal ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ release-readiness-portal ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ release-readiness-portal ---
+[INFO] skip non existing resourceDirectory /app/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ release-readiness-portal ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ release-readiness-portal ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.portal.acceptance.ApprovalEligibilityAcceptanceTest
+14:01:00.414 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.portal.acceptance.ApprovalEligibilityAcceptanceTest]: ApprovalEligibilityAcceptanceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+14:01:01.058 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.portal.ReleasePortalApplication for test class com.portal.acceptance.ApprovalEligibilityAcceptanceTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.1)
+
+2026-12-25T14:01:03.611Z  INFO 109 --- [           main] c.p.a.ApprovalEligibilityAcceptanceTest  : Starting ApprovalEligibilityAcceptanceTest using Java 21.0.12.1 with PID 109 (started by root in /app)
+2026-12-25T14:01:03.614Z  INFO 109 --- [           main] c.p.a.ApprovalEligibilityAcceptanceTest  : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T14:01:07.031Z  INFO 109 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-25T14:01:07.345Z  INFO 109 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 282 ms. Found 5 JPA repository interfaces.
+2026-12-25T14:01:09.570Z  INFO 109 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-25T14:01:09.895Z  INFO 109 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.4.Final
+2026-12-25T14:01:10.064Z  INFO 109 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-25T14:01:12.136Z  INFO 109 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-25T14:01:12.339Z  INFO 109 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-25T14:01:13.228Z  INFO 109 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:portaldb user=SA
+2026-12-25T14:01:13.237Z  INFO 109 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-25T14:01:13.472Z  INFO 109 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-25T14:01:18.278Z  INFO 109 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-25T14:01:18.707Z  INFO 109 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25T14:01:20.013Z  WARN 109 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-25T14:01:21.812Z  INFO 109 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-25T14:01:21.812Z  INFO 109 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-25T14:01:21.813Z  INFO 109 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-25T14:01:21.851Z  INFO 109 --- [           main] c.p.a.ApprovalEligibilityAcceptanceTest  : Started ApprovalEligibilityAcceptanceTest in 19.668 seconds (process running for 26.067)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.36 s -- in com.portal.acceptance.ApprovalEligibilityAcceptanceTest
+[INFO] Running com.portal.acceptance.DeploymentGateAcceptanceTest
+2026-12-25T14:01:25.032Z  INFO 109 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.portal.acceptance.DeploymentGateAcceptanceTest]: DeploymentGateAcceptanceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25T14:01:25.039Z  INFO 109 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.portal.ReleasePortalApplication for test class com.portal.acceptance.DeploymentGateAcceptanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.130 s -- in com.portal.acceptance.DeploymentGateAcceptanceTest
+[INFO] Running com.portal.controller.HealthControllerTest
+2026-12-25T14:01:25.189Z  INFO 109 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.portal.controller.HealthControllerTest]: HealthControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25T14:01:25.413Z  INFO 109 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.portal.ReleasePortalApplication for test class com.portal.controller.HealthControllerTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.1)
+
+2026-12-25T14:01:25.473Z  INFO 109 --- [           main] c.p.controller.HealthControllerTest      : Starting HealthControllerTest using Java 21.0.12.1 with PID 109 (started by root in /app)
+2026-12-25T14:01:25.473Z  INFO 109 --- [           main] c.p.controller.HealthControllerTest      : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T14:01:25.987Z  INFO 109 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-25T14:01:25.987Z  INFO 109 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-25T14:01:25.988Z  INFO 109 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-25T14:01:25.991Z  INFO 109 --- [           main] c.p.controller.HealthControllerTest      : Started HealthControllerTest in 0.574 seconds (process running for 30.207)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.843 s -- in com.portal.controller.HealthControllerTest
+[INFO] Running com.portal.domain.ReleaseCandidateTransitionTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.242 s -- in com.portal.domain.ReleaseCandidateTransitionTest
+[INFO] Running com.portal.integration.ApprovalIntegrationTest
+2026-12-25T14:01:26.268Z  INFO 109 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.portal.integration.ApprovalIntegrationTest]: ApprovalIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25T14:01:26.478Z  INFO 109 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.portal.ReleasePortalApplication for test class com.portal.integration.ApprovalIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.454 s -- in com.portal.integration.ApprovalIntegrationTest
+[INFO] Running com.portal.integration.DeploymentIntegrationTest
+2026-12-25T14:01:26.719Z  INFO 109 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.portal.integration.DeploymentIntegrationTest]: DeploymentIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25T14:01:26.732Z  INFO 109 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.portal.ReleasePortalApplication for test class com.portal.integration.DeploymentIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.124 s -- in com.portal.integration.DeploymentIntegrationTest
+[INFO] Running com.portal.integration.RollbackIntegrationTest
+2026-12-25T14:01:26.848Z  INFO 109 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.portal.integration.RollbackIntegrationTest]: RollbackIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25T14:01:26.858Z  INFO 109 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.portal.ReleasePortalApplication for test class com.portal.integration.RollbackIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.172 s -- in com.portal.integration.RollbackIntegrationTest
+[INFO] Running com.portal.service.ApprovalServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.portal.service.ApprovalServiceTest
+[INFO] Running com.portal.service.ChecklistServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.portal.service.ChecklistServiceTest
+[INFO] Running com.portal.service.DeploymentServiceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.442 s -- in com.portal.service.DeploymentServiceTest
+[INFO] Running com.portal.service.RollbackServiceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.082 s -- in com.portal.service.RollbackServiceTest
+[INFO] Running com.portal.service.SecondApprovalServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.portal.service.SecondApprovalServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 73, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:00 min
+[INFO] Finished at: 2026-12-25T14:01:38Z
+[INFO] ------------------------------------------------------------------------

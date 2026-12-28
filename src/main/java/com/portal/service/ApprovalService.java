@@ -55,13 +55,14 @@ public class ApprovalService {
         List<ProjectMembership> memberships = membershipRepository.findByProjectId(release.getProjectId());
 
         validateApproverEligibility(release, approverId, memberships);
-        if (!release.getStatus().canTransitionTo(ReleaseStatus.APPROVED)) {
-            throw new InvalidStateTransitionException(release.getStatus(), ReleaseStatus.APPROVED);
+        ReleaseStatus targetStatus = resolveTargetStatus(release, approverId);
+        if (!release.getStatus().canTransitionTo(targetStatus)) {
+            throw new InvalidStateTransitionException(release.getStatus(), targetStatus);
         }
         List<ChecklistItem> checklistItems = checklistItemRepository.findByReleaseId(releaseId);
         checklistService.validateAllPassed(checklistItems);
 
-        release.transitionTo(ReleaseStatus.APPROVED);
+        applyApprovalTransition(release, approverId, targetStatus);
         ApprovalRecord record = new ApprovalRecord(release.getId(), approverId, comment, Instant.now());
         releaseRepository.save(release);
         return approvalRecordRepository.save(record);
@@ -73,8 +74,32 @@ public class ApprovalService {
             List<ProjectMembership> memberships,
             String comment) {
         validateApproverEligibility(release, approverId, memberships);
-        release.transitionTo(ReleaseStatus.APPROVED);
+        ReleaseStatus targetStatus = resolveTargetStatus(release, approverId);
+        applyApprovalTransition(release, approverId, targetStatus);
         return new ApprovalRecord(release.getId(), approverId, comment, Instant.now());
+    }
+
+    private ReleaseStatus resolveTargetStatus(ReleaseCandidate release, String approverId) {
+        if (release.isDataMigration() && release.getStatus() == ReleaseStatus.READY) {
+            return ReleaseStatus.PENDING_SECOND_APPROVAL;
+        }
+        if (release.getStatus() == ReleaseStatus.PENDING_SECOND_APPROVAL
+                && approverId.equals(release.getFirstApproverId())) {
+            throw new UnauthorizedApprovalException(
+                    "Approver '" + approverId + "' cannot provide both first and second approvals."
+            );
+        }
+        return ReleaseStatus.APPROVED;
+    }
+
+    private void applyApprovalTransition(
+            ReleaseCandidate release,
+            String approverId,
+            ReleaseStatus targetStatus) {
+        release.transitionTo(targetStatus);
+        if (targetStatus == ReleaseStatus.PENDING_SECOND_APPROVAL) {
+            release.setFirstApproverId(approverId);
+        }
     }
 
     private void validateApproverEligibility(
