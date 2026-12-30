@@ -10,6 +10,7 @@ Every change to the SRS baseline (v0.3) is recorded here with its source, impact
 |---|---|---|---|---|
 | CHG-01 | Second independent approval for releases with a data migration | Instructor (Change Challenge, issue #12) | Accepted | Implemented in PR #28 (REQ-06), under review |
 | CHG-02 | Approval expires after 7 days | Client role-player, interview INT-01 (Q15) | Accepted, deferred to the next version | Not implemented in this release |
+| CHG-03 | Looser roles for small projects | Client role-player, requirements review 2026-12-29 (RV-01, RV-02), INT-01 Q9, Q21 | Deferred to the next version | Not implemented in this release |
 
 ---
 
@@ -44,6 +45,21 @@ Every change to the SRS baseline (v0.3) is recorded here with its source, impact
 | Reason for deferring | The course release is frozen for the final demo; the change touches the lifecycle and the deployment gate, which are already tested and merged. |
 | Status | Not implemented. Recorded so the next version can pick it up. |
 
+## CHG-03 — Looser roles for small projects
+
+| Field | Value |
+|---|---|
+| Source | Client role-player P1, requirements review 2026-12-29 (RV-01, RV-02); also INT-01 Q9 and Q21 |
+| Request | In small projects, team members other than APPROVER may approve, and members other than OPERATIONS may deploy. |
+| Reason | Small teams do not separate roles; strict roles slow them down. |
+| Affected requirements | SR-03, SR-05, SR-13 |
+| Affected code (if implemented) | A project-level setting; `ApprovalService.validateApproverEligibility`, `DeploymentService.requireOperationsRole` |
+| Affected tests (if implemented) | `ApprovalServiceTest`, `ApprovalEligibilityAcceptanceTest`, `DeploymentServiceTest`, `DeploymentGateAcceptanceTest` |
+| Impact | High: changes two implemented authorization rules. The author may still never approve their own release (Topic 12 brief). |
+| Open question | RV-01 contradicts the interview answer Q1 (only the project's approvers); see interview-01.md OQ-05. |
+| Decision | Deferred to the next version |
+| Status | Not implemented. |
+
 ---
 
 ## Rejected or Deferred Client Requests (from INT-01)
@@ -53,10 +69,10 @@ These were raised in the interview but do not change the baseline. Details and r
 | Finding | Request | Decision |
 |---|---|---|
 | F-09 | Cancel approval and notify the approver when a check fails after approval | Backlog (needs notifications) |
-| F-10 | Author may self-approve in an emergency | Rejected — keep SR-03 |
-| F-11 | Cross-project approval if that team allows it | Rejected — keep SR-03 |
+| F-10 | Author may self-approve in an emergency | Rejected — Topic 12 brief; keep SR-03 |
+| F-11 | Cross-project approval if that team allows it | Deferred with CHG-03 |
 | F-12 | Rejected release goes back to draft | Rejected — keep SR-09 |
-| F-13 | Anyone in a small team may deploy | Rejected — keep SR-05 |
+| F-13 | Anyone in a small team may deploy | Deferred — CHG-03 |
 | F-14 | Rollback reason only in production | Rejected — no environments; keep SR-06 |
 | F-15 | Rollback reason as a ticket link | Backlog |
 | F-16 | Redeploy a rolled-back release | Rejected — keep SR-04 |

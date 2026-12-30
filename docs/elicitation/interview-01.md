@@ -90,7 +90,7 @@
 | F-17 | Data migration needs an approver plus a database owner | 14 | CHG-01: two different approvers | Conflict with CHG-01 |
 | F-18 | Unauthorized approval attempts are recorded and a manager is notified | 19 | NFR-02 (recording only) | Partly new |
 | F-19 | Speed is the top priority, together with security | 18, 20 | NFR (performance) | Note |
-| F-20 | Permissions may be less strict in the first version | 21 | — | Supports deferring F-10, F-11, F-13 |
+| F-20 | Permissions may be less strict in the first version and narrowed later | 21 | SR-03, SR-05 | New need → CHG-03 (see section 5) |
 
 ## 3. Open Questions and Working Assumptions
 
@@ -100,6 +100,7 @@
 | OQ-02 | Does a failed check only warn, or also block? (Q6) | Blocks approval | Closed — follow-up on 2026-12-28 |
 | OQ-03 | Who is the "database owner" in Q14? The system has no such role. | CHG-01 rule (two different approvers) stays | Open |
 | OQ-04 | "Production only" in Q11: the system has no environments. | Reason is always required (D-05) | Open |
+| OQ-05 | Q1 ("only the project's approvers") vs review RV-01 ("other team members may approve in small projects") | Only approvers of the project (SR-03) | Open |
 
 ## 4. Proposed Decisions (to be confirmed by the team)
 
@@ -108,7 +109,27 @@
 | F-01 – F-07 | Mark the related requirements as confirmed | Participant agreed | SR-02, SR-03, SR-05, SR-07, SR-11, SR-14 |
 | F-08 | Record as **CHG-02**; accepted, scheduled for the next version | Genuine new need from the client; not in the current scope | SR-05 (deploy gate) |
 | F-09, F-15, F-18 | Add to backlog for a later version | Need notifications or links to outside tools that the baseline does not have | SR-02, SR-06, NFR-02 |
-| F-10, F-11, F-13 | Keep the current rule | Participant said permissions can be less strict later (Q21); the strict rule is safer and already built and tested | SR-03, SR-05 |
+| F-10 | Keep SR-03 (no self-approval) | The Topic 12 brief does not allow the author to be the sole approver | SR-03 |
+| F-11, F-13, F-20 | Keep the current rules in this version; record looser roles for small projects as CHG-03 (deferred) | Needs a project-level setting the model does not have; the strict rules are already built and tested. Note: in Q21 the participant said permissions may be less strict in the first version, so this is a deferral, not the client's preference | SR-03, SR-05 |
 | F-12, F-16 | Keep REJECTED and ROLLED_BACK as final; a fix is a new version | Keeps the history of each version clear; already built and tested | SR-04, SR-09 |
 | F-14 | Keep "reason always required" | No environment concept in the system (OQ-04) | SR-06 |
 | F-17 | Keep CHG-01 as given by the instructor; note the client's view | Instructor's change request takes priority; no database-owner role exists (OQ-03) | REQ-06 |
+
+---
+
+## 5. Requirements Review RV (2026-12-29)
+
+**Reviewer:** P1 (same role-player). **Method:** six plain-language rules summarizing SRS v0.4 were sent to P1, who marked each rule as correct or wrong/incomplete and was asked for any missing rule. **Criteria:** validity and completeness. **Scope:** the summary, not the full SRS text.
+
+| # | Rule shown to P1 | SRS | P1's answer |
+|---|---|---|---|
+| 1 | A release cannot be approved if any check did not pass. | SR-02 | Correct |
+| 2 | Only an approver of the project approves; the author never approves their own release. | SR-03 | Incomplete — in small projects other team members should also be able to approve (RV-01) |
+| 3 | A release that changes the database needs approvals from two different people. | SR-15 | Correct |
+| 4 | An unapproved release cannot go live; only the Operations team deploys. | SR-05 | First part correct; second part incomplete — in a small team other members also deploy (RV-02) |
+| 5 | Rollback only for the live release, with a mandatory reason. | SR-06 | Correct |
+| 6 | Who did what and when is recorded; only project members can see it. | SR-11, SR-14 | Correct |
+
+No missing rule was reported.
+
+**Analysis and decision:** RV-01 contradicts Q1 (OQ-05); RV-02 repeats Q9 (F-13). Both describe one need, looser roles in small projects (also Q21). Author self-approval stays forbidden. Recorded as change request CHG-03 and deferred to the next version; SRS v0.4 unchanged.
